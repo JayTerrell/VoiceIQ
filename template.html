@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="612b4d20-748f-48d5-b839-23352aa2eadc"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>/* Broadsheet — design-system tokens and component classes. This file is the source of truth for the system's look; retune it here and see readme.md. */
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("e845faa3-733b-4c67-9592-54499ae28819") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("625dccb1-8d7c-49ce-a627-9898f3960539") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("f0a398e0-25b4-4d35-a744-22e40bd567d9") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("a5654428-c519-4891-bea8-be73eca0f5cf") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("4ce62258-03ed-43dd-bc37-540eeb4ecb3a") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("67e5d63d-2b10-4445-a9a2-e1fa5c7e1a1f") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("a40822fa-6c82-4cd6-bf02-08d2a461b492") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("85d95d2e-9de5-448c-b26c-0bfa70ccf20d") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("3e219be6-eeec-4395-b0ab-14c2544141cd") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("793519a2-02bd-4ba6-9308-bce9bf2600b8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("dadda1dd-0ed1-4570-8f2a-f069f763cfc7") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("8189bb18-25a1-4bcd-9a98-d3346f8f8736") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("a40822fa-6c82-4cd6-bf02-08d2a461b492") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("85d95d2e-9de5-448c-b26c-0bfa70ccf20d") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("3e219be6-eeec-4395-b0ab-14c2544141cd") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("793519a2-02bd-4ba6-9308-bce9bf2600b8") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("dadda1dd-0ed1-4570-8f2a-f069f763cfc7") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("8189bb18-25a1-4bcd-9a98-d3346f8f8736") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+:root {
+  --color-bg: #f3f2f2;
+  --color-surface: #eae9e9;
+  --color-text: #201e1d;
+  --color-accent: #0088b0;
+  --color-accent-2: #d6006c;
+  --color-divider: color-mix(in srgb, #201e1d 16%, transparent);
+
+  /* Tonal ramps — generated in OKLCH on one shared lightness scale, so the
+     same step of any role matches the others in visual value. */
+  --color-neutral-100: #f8f4f4;
+  --color-neutral-200: #eae7e7;
+  --color-neutral-300: #d7d3d3;
+  --color-neutral-400: #bab6b6;
+  --color-neutral-500: #9b9797;
+  --color-neutral-600: #7d7979;
+  --color-neutral-700: #605d5d;
+  --color-neutral-800: #444141;
+  --color-neutral-900: #2d2b2b;
+
+  --color-accent-100: #e9f8ff;
+  --color-accent-200: #cbeeff;
+  --color-accent-300: #99e0ff;
+  --color-accent-400: #62c5ee;
+  --color-accent-500: #38a6cf;
+  --color-accent-600: #1186ac;
+  --color-accent-700: #006786;
+  --color-accent-800: #004961;
+  --color-accent-900: #0a303e;
+
+  --color-accent-2-100: #fff1f4;
+  --color-accent-2-200: #ffdee6;
+  --color-accent-2-300: #ffc0d0;
+  --color-accent-2-400: #ff90b1;
+  --color-accent-2-500: #ff458e;
+  --color-accent-2-600: #d82071;
+  --color-accent-2-700: #aa0b56;
+  --color-accent-2-800: #790e3d;
+  --color-accent-2-900: #4b1528;
+
+  /* The third process ink — review round 3: the deck's print treatments
+     (the CMYK separation and the misregistered plate numerals below) need
+     the full four-color set. Cyan and magenta are the system's own accents;
+     this yellow completes them, muted to the same press-ink register. A
+     print treatment color, not an interface accent — body copy and chrome
+     never take it. */
+  --color-process-yellow: #edbb00;
+
+  --font-heading: "Source Serif 4", system-ui, sans-serif;
+  --font-heading-weight: 600;
+  --font-body: "Source Serif 4", system-ui, sans-serif;
+
+  --space-1: 5.0px;
+  --space-2: 10.0px;
+  --space-3: 15.0px;
+  --space-4: 20.0px;
+  --space-6: 30.0px;
+  --space-8: 40.0px;
+
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 4px;
+
+  /* Elevation — derived from the ground: soft ink-tinted shadows on a
+     light theme, a hairline edge + ambient darkness on a dark one. */
+  --shadow-sm: 0 1px 2px color-mix(in srgb, #2d2b2b 14%, transparent);
+  --shadow-md: 0 3px 10px color-mix(in srgb, #2d2b2b 16%, transparent);
+  --shadow-lg: 0 12px 32px color-mix(in srgb, #2d2b2b 22%, transparent);
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+}
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--font-heading-weight); }
+
+.halftone{position:relative;filter:grayscale(0.35) contrast(1.15);overflow:hidden}
+.halftone::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(0,0,0,0.22) 30%,transparent 32%);
+  background-size:3px 3px;mix-blend-mode:multiply}
+
+/* The four-color separation treatment (review round 3) — a photograph
+   printed as its misregistered process plates, after the Catalogue Three
+   grammar. Markup: a figure.cmyk holding five copies of the image — the
+   first is the layout sizer (hidden), then one per plate, each tagged
+   .sep-c/.sep-m/.sep-y/.sep-k. The plates are extracted live by the SVG
+   feColorMatrix filters in print-plates.js, the system's own defs —
+   inlined in the compiled bundle every template page loads, and a
+   page that links styles.css directly adds
+   <script src="print-plates.js"></script> itself (the defs must be in
+   the document: a data-URI filter reference would not survive Chromium,
+   and external-file references are unreliable across engines) — nudged
+   a few pixels out of register, and multiplied
+   onto the paper ground; the halftone dot screens the recombined print.
+   The plate offsets live with the deck's projection-scale CSS, since
+   misregistration is sized to the output. */
+.cmyk{position:relative;overflow:hidden;background:var(--color-bg)}
+.cmyk img:first-child{opacity:0} /* layout sizer AND the alt-bearing image — opacity
+  keeps it in the accessibility tree (visibility:hidden would drop the figure's only
+  description); fully transparent, it adds nothing to the multiply backdrop */
+.cmyk img+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.cmyk .sep-c{filter:url(#sep-c)}
+.cmyk .sep-m{filter:url(#sep-m)}
+.cmyk .sep-y{filter:url(#sep-y)}
+.cmyk .sep-k{filter:url(#sep-k)}
+.cmyk::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(0,0,0,0.22) 30%,transparent 32%);
+  background-size:3px 3px;mix-blend-mode:multiply}
+
+/* The one-image separation (review round 9, promoted from the deck in the
+   landing divergence) — the same four plates as ONE compound filter,
+   #sep-all in print-plates.js, for a single swappable image: a .print
+   wrapper inside the figure holds one <image-slot>, and the filter
+   extracts, offsets and multiplies the plates live from whatever the slot
+   shows. Markup: figure.cmyk > .print > image-slot (the page sizes the
+   .print — aspect-ratio, or absolute fill for bleeds). Hover resolves
+   the print into the photograph — the pressman checking registration on
+   the light table — so the source shows crisp and any swap chrome stays
+   legible; only the reduced-motion fallback below still lifts as a
+   single cut (a url() filter cannot CSS-transition; the press driver
+   animates the defs instead). */
+.cmyk .print{position:relative;width:100%;filter:url(#sep-all)}
+/* no hover end-state swap: the press driver (print-plates.js) eases the
+   plates into register while purifying their inks to the pure-process
+   separation on the same curve, so the converged four-plate merge IS
+   the photograph (their multiply equals SourceGraphic by construction)
+   — no cut anywhere on the animated path */
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .cmyk .print:hover{filter:none} /* without the driver (it stands down on
+    exactly these conditions), hover stays the old single cut to the
+    crisp source */
+}
+.cmyk .print image-slot{width:100%;height:100%;display:block}
+
+/* The plate numeral (review rounds 3-4) — display figures set as
+   misregistered process plates, the catalog's cover grammar. Review
+   round 4 (Barron): THREE plates — C, M, Y only, no black plate — so the
+   dark core comes entirely from the C×M×Y multiply overlap (the inks
+   product to exact black), with the fringes the registration drift; and
+   the spread pulled in by half (less jumbled: one figure with plate
+   fringes rather than figures sliding apart). Markup: a .cmyk-num holding
+   a .paper span (the white of the sheet: the glyph's union, built from
+   offset text-shadow copies) and three .plate spans. The construction
+   carries its own ground (--cmyk-num-ground, defaulting to paper) painted
+   on its padding box, so the multiply plates always have their backdrop
+   even inside an isolated stacking context (entrance animations); the
+   padding bleeds wider than any plate offset and the negative margin
+   hands the layout box back. Offsets are em-scaled to the glyph. The
+   .paper span carries the text once for assistive tech; the .plate spans
+   are aria-hidden repeats. */
+.cmyk-num{--cmyk-num-ground:var(--color-bg);
+  position:relative;width:fit-content;line-height:0.9;
+  font-feature-settings:"pnum" 1;
+  background:var(--cmyk-num-ground);padding:0.12em;margin:-0.12em}
+.cmyk-num .paper{color:var(--color-bg); /* the white of the sheet — always paper,
+  whatever the ground: the plates read as printed on paper even when the
+  surrounding page is ink */
+  text-shadow:0.036em 0.025em 0 var(--color-bg),-0.031em -0.023em 0 var(--color-bg)}
+.cmyk-num .plate{position:absolute;inset:0.12em;mix-blend-mode:multiply;
+  text-box:trim-both cap alphabetic /* the host trims to its cap box; each
+  absolute plate must trim its own line the same way, or its glyphs sit a
+  half-leading below the paper union */}
+.cmyk-num .plate-c{color:var(--color-accent)}
+
+/* The plate headline (divergence round 3, Barron: "use both" — the
+   photograph's plates AND the cover grammar's text plates, on the same
+   page). The same three-plate construction as .cmyk-num — paper span
+   carrying the real text, C/M/Y plate repeats, dark core from the
+   multiply overlap — at HALF the numeral's round-4 offsets: the serif's
+   display hairlines are thinner than the numeral strokes the spread was
+   measured on, and the full offsets swallow them whole (probed at the
+   hero's 80px — the fringes read as an anaglyph poster, not a breath
+   out of register) — recut for display
+   headlines that sit in running text blocks on the page's own paper:
+   no ground painting and no padding bleed (the numeral's ground exists
+   for isolated stacking contexts; a headline on the page multiplies
+   straight onto the sheet), no width:fit-content and no line-height
+   override (the host display class owns its metrics — apply this to
+   each .line, which is position:relative for its plates), and the
+   plates are inert to the hand (pointer-events/user-select none, so a
+   triple-click selects the headline once, not four times). Plates take
+   the same pointer lean as .cmyk-num. */
+.cmyk-head{position:relative}
+.cmyk-head .paper{color:var(--color-bg);
+  text-shadow:0.027em 0.0185em 0 var(--color-bg),-0.0245em -0.0175em 0 var(--color-bg)
+  /* the union's copies sit at the construction's halved plate offsets
+     PLUS the full lean (0.018+0.009 / 0.0125+0.006, and mirrored), so
+     the union still backs the plates at viewport-edge lean — invisible
+     on the page's own paper, load-bearing on any other ground */}
+.cmyk-head .plate{position:absolute;inset:0;mix-blend-mode:multiply;
+  pointer-events:none;user-select:none;
+  text-box:trim-both cap alphabetic /* match the host's trim, or the
+  plates sit a half-leading below the paper union */}
+.cmyk-head .plate-c{color:var(--color-accent)}
+.cmyk-head .plate-m{color:var(--color-accent-2);
+  translate:calc(0.018em + 0.009em*var(--press-nx, 0)) calc(0.0125em + 0.006em*var(--press-ny, 0))}
+.cmyk-head .plate-y{color:var(--color-process-yellow);
+  translate:calc(-0.0155em + 0.009em*var(--press-nx, 0)) calc(-0.0115em + 0.006em*var(--press-ny, 0))}
+.cmyk-num .plate-m{color:var(--color-accent-2);
+  translate:calc(0.036em + 0.018em*var(--press-nx, 0)) calc(0.025em + 0.0125em*var(--press-ny, 0))}
+.cmyk-num .plate-y{color:var(--color-process-yellow);
+  translate:calc(-0.031em + 0.018em*var(--press-nx, 0)) calc(-0.023em + 0.0125em*var(--press-ny, 0))}
+/* --press-nx/--press-ny: the pointer lean as a bare -1..1 factor,
+   published on :root by the press driver (print-plates.js) and zero
+   whenever the driver stands down. Each construction scales the lean to
+   its own spread (half of it, here as everywhere) so the moving plates
+   drift a breath toward the cursor and the C plate holds. */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Components — built with the tokens above. Plain CSS
+   on plain HTML: no JavaScript, no build step. Each class is documented in
+   readme.md and demonstrated in foundations/ and components/.
+   ══════════════════════════════════════════════════════════════════════ */
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-size: 15px; line-height: 1.55; font-weight: 400; }
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 var(--space-2);
+}
+h1 { font-size: 42px; }
+h2 { font-size: 32px; }
+h3 { font-size: 25px; }
+h4 { font-size: 20px; }
+h5 { font-size: 16px; }
+h6 { font-size: 13px; }
+h6 { letter-spacing: 0.08em; text-transform: uppercase; }
+p { margin: 0 0 var(--space-3); }
+a { color: var(--color-accent); text-underline-offset: 3px; }
+img { display: block; max-width: 100%; }
+figure { margin: 0; }
+figcaption {
+  font-size: 11px; margin-top: var(--space-1);
+  color: color-mix(in srgb, var(--color-text) 55%, transparent);
+}
+.text-muted { color: color-mix(in srgb, var(--color-text) 55%, transparent); }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+
+/* — rules — */
+.hr {
+  height: 1px; border: 0; margin: var(--space-4) 0;
+  background: var(--color-divider);
+}
+
+/* — buttons — */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; text-decoration: none;
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 14px; line-height: 1.2; color: var(--color-text); /* matches the .input's 14px —
+     the pair sits side by side in sign-up rows */
+  background: transparent; border: 1px solid transparent;
+  padding: var(--space-2) calc(var(--space-3) * 1.2);
+  border-radius: var(--radius-md);
+}
+.btn svg { display: block; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--color-accent); color: var(--color-bg); }
+.btn-primary:hover { background: var(--color-accent-600); }
+.btn-primary:active { background: var(--color-accent-700); }
+.btn-secondary { border-color: var(--color-divider); }
+.btn-secondary:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.btn-secondary:active { background: color-mix(in srgb, var(--color-text) 14%, transparent); }
+.btn-ghost { color: var(--color-accent); padding-inline: var(--space-1); }
+.btn-ghost:hover { background: color-mix(in srgb, var(--color-accent) 10%, transparent); }
+.btn-ghost:active { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+.btn-icon { width: 36px; height: 36px; padding: 0; }
+.btn-block { width: 100%; margin-top: var(--space-2); }
+
+/* — forms — */
+.field > label {
+  display: block; font-size: 12px; margin-bottom: 5px;
+  color: color-mix(in srgb, var(--color-text) 70%, transparent);
+}
+.input {
+  width: 100%; min-height: 36px; padding: 6px 10px; font: inherit;
+  font-size: 14px; color: var(--color-text); caret-color: var(--color-accent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider); border-radius: var(--radius-md);
+}
+.input::placeholder { color: color-mix(in srgb, var(--color-text) 65%, transparent); opacity: 1; }
+  /* explicit, measured: the browser default gray misses the 4.5:1 small-text bar on
+     the surface fill; 65% ink measures 4.8:1 there, still a step quieter than typed
+     text (opacity:1 overrides Firefox's default placeholder fade) */
+.input:hover { border-color: color-mix(in srgb, var(--color-text) 45%, transparent); }
+.input:focus-visible { border-color: var(--color-accent); outline-offset: 0; }
+textarea.input { min-height: 90px; resize: vertical; }
+.radio { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+.radio input, .seg-opt input {
+  position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;
+}
+.radio .dot {
+  width: 16px; height: 16px; flex: none; border-radius: 50%;
+  border: 1.5px solid var(--color-divider);
+}
+.radio:hover .dot { border-color: var(--color-accent); }
+.radio input:checked + .dot {
+  border-color: var(--color-accent); background: var(--color-accent);
+  box-shadow: inset 0 0 0 4px var(--color-bg);
+}
+.radio input:focus-visible + .dot { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.seg {
+  display: inline-flex; overflow: hidden;
+  border: 1px solid var(--color-divider); border-radius: var(--radius-md);
+}
+.seg-opt {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; font-size: 13px; cursor: pointer;
+}
+.seg-opt + .seg-opt { border-left: 1px solid var(--color-divider); }
+.seg-opt:has(input:checked) { background: var(--color-accent); color: var(--color-bg); }
+.seg-opt:not(:has(input:checked)):hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
+.seg-opt:has(input:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+
+/* — cards — */
+.card {
+  display: flex; flex-direction: column; gap: var(--space-2);
+  padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.card-kicker { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
+.card-title {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 17px; line-height: 1.2;
+}
+.card-body { margin: 0; font-size: 13px; opacity: 0.8; flex: 1; }
+.card-meta {
+  display: flex; align-items: center; gap: 6px; font-size: 11px;
+  color: color-mix(in srgb, var(--color-text) 50%, transparent);
+}
+.elev-sm { box-shadow: var(--shadow-sm); }
+.elev-md { box-shadow: var(--shadow-md); }
+.elev-lg { box-shadow: var(--shadow-lg); }
+
+/* — tags — */
+.tag {
+  display: inline-flex; align-items: center; font-size: 11px;
+  letter-spacing: 0.02em; padding: 3px 10px;
+  border-radius: calc(var(--radius-md) * 0.75);
+}
+.tag-accent { background: var(--color-accent-100); color: var(--color-accent-800); }
+.tag-accent-2 { background: var(--color-accent-2-100); color: var(--color-accent-2-800); }
+.tag-neutral { background: var(--color-neutral-100); color: var(--color-neutral-800); }
+.tag-outline { border: 1px solid var(--color-accent); color: var(--color-accent); }
+
+/* — navigation — */
+.nav {
+  display: flex; align-items: center; gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: none;
+}
+.nav-brand {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 18px; margin-right: auto;
+}
+.nav a { color: inherit; text-decoration: none; font-size: 14px; }
+.nav a:hover, .nav a[aria-current='page'] { color: var(--color-accent); }
+
+/* — tables — */
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th {
+  text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text) 60%, transparent);
+  padding: var(--space-2); border-bottom: 1px solid var(--color-divider);
+}
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+}
+.table tbody tr:hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+
+/* — dialog — */
+.dialog-backdrop {
+  position: fixed; inset: 0; display: grid; place-items: center;
+  padding: var(--space-4);
+  background: color-mix(in srgb, var(--color-neutral-900) 50%, transparent);
+}
+.dialog {
+  width: min(440px, 100%); display: flex; flex-direction: column; gap: var(--space-3);
+  padding: var(--space-4); border-radius: var(--radius-lg);
+  background: var(--color-surface); box-shadow: var(--shadow-lg);
+}
+.dialog-title {
+  font-family: var(--font-heading); font-weight: var(--font-heading-weight);
+  font-size: 20px;
+}
+.dialog-body { font-size: 14px; opacity: 0.85; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+</style>
+<script src="6215a42e-fb2c-40f0-9800-2c4700728b1e"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<style>/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("3bee9bd2-abcb-41d7-8aa1-fe788227ef96") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("a654897e-f83a-4e8f-a8df-657e73fd7e1a") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("ca815d96-9ee9-4804-a7d6-7d7b0b3380a1") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("9e8cf53f-a31f-472d-916b-195ea0123f46") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("7b9f0c07-01a6-422b-bab1-261dca51182f") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: italic;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("c058170d-3825-4cab-81e4-63ed33ae2831") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* cyrillic-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("f932a92b-f3c7-42ee-94a7-d56fda3ef64c") format('woff2');
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* cyrillic */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("728fcbae-4ff3-478e-b2d8-583061f5474d") format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+/* greek */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("1578f2f2-6e35-46f2-b809-d59d7983b371") format('woff2');
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+/* vietnamese */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("ccd5df80-ca5e-447c-94b1-67a45710f027") format('woff2');
+  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+/* latin-ext */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("15d7ed6c-258d-4530-8dd8-f5100043edcb") format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("073a9fcc-d5f6-48f3-a149-08ecc95b3f82") format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+</style>
+<style>
+  body { margin: 0; background: #f3f2f2; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #006786; text-decoration: none; }
+  a:hover { color: #0a303e; }
+  @keyframes v5in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  textarea { font-family: inherit; }
+  textarea::placeholder { color: #9b9797; font-style: italic; }
+  textarea:focus { outline: none; border-color: #0088b0; box-shadow: 0 0 0 4px rgba(0,136,176,0.12); }
+  ::selection { background: rgba(0,136,176,0.16); }
+  button:focus-visible { outline: 2px solid #0088b0; outline-offset: 2px; }
+  .btn { transition: filter 140ms ease, box-shadow 140ms ease, transform 100ms ease; }
+  .btn-primary {
+    background: linear-gradient(180deg, #1aa3c9 0%, #0088b0 48%, #00779b 100%);
+    border: 1px solid #00647f;
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), inset 0 -1px 0 rgba(0,0,0,0.10), 0 1px 2px rgba(10,48,62,0.22);
+    text-shadow: 0 1px 0 rgba(0,0,0,0.14);
+  }
+  .btn-primary:hover { filter: brightness(1.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 2px 5px rgba(10,48,62,0.26); }
+  .btn-primary:active { filter: brightness(0.95); transform: translateY(1px); box-shadow: inset 0 2px 3px rgba(0,0,0,0.20); }
+  .btn-secondary {
+    background: linear-gradient(180deg, #ffffff 0%, #f4f2f0 100%);
+    border: 1px solid var(--color-neutral-400);
+    color: var(--color-text);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 1px 2px rgba(32,30,29,0.10);
+  }
+  .btn-secondary:hover { background: linear-gradient(180deg, #ffffff 0%, #eeebe8 100%); border-color: var(--color-neutral-600); }
+  .btn-secondary:active { transform: translateY(1px); box-shadow: inset 0 2px 3px rgba(32,30,29,0.12); }
+  .btn-ghost {
+    background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(244,242,240,0.92) 100%);
+    color: var(--color-neutral-800);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.80), 0 1px 1px rgba(32,30,29,0.06);
+  }
+  .btn-ghost:hover { color: var(--color-text); background: linear-gradient(180deg, #ffffff 0%, #eeebe8 100%); }
+</style>
+</helmet>
+
+
+
+<div style="min-height: 100vh; display: flex; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-size: 17px; line-height: 1.6;">
+
+  <aside style="width: 252px; flex: 0 0 252px; padding: 30px 22px 36px; display: flex; flex-direction: column; gap: 34px; border-right: 1px solid var(--color-divider); position: sticky; top: 0; height: 100vh; overflow-y: auto;">
+    <div>
+      <button sc-camel-on-click="{{ goHome }}" style="background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-heading); font-weight: 700; font-size: 27px; letter-spacing: -0.03em; color: var(--color-text); display: block;">Voice IQ</button>
+      <p style="margin: 6px 0 0; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-neutral-600);">{{ dateline }}</p>
+    </div>
+
+    <button sc-camel-on-click="{{ goCapture }}" style="width: 100%; padding: 12px 16px; border: 1px solid #00647f; border-radius: 8px; background: linear-gradient(180deg, #1aa3c9 0%, #0088b0 48%, #00779b 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.30), inset 0 -1px 0 rgba(0,0,0,0.10), 0 1px 2px rgba(10,48,62,0.22); text-shadow: 0 1px 0 rgba(0,0,0,0.14); color: #fff; font-family: var(--font-body); font-size: 16px; font-weight: 600; cursor: pointer; text-align: center; transition: filter 140ms ease;" style-hover="filter: brightness(1.08)">New capture</button>
+
+    <nav style="display: flex; flex-direction: column; gap: 3px;">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+        <button sc-camel-on-click="{{ n.go }}" style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 8px 12px 8px 14px; border: 0; border-left: 2px solid {{ n.spine }}; border-radius: 0 6px 6px 0; cursor: pointer; font-family: var(--font-body); font-size: 17px; font-weight: {{ n.weight }}; background: {{ n.bg }}; color: {{ n.fg }};" style-hover="background: #eae9e7">
+          <span>{{ n.label }}</span>
+          <span style="font-size: 13px; font-weight: 400; color: var(--color-neutral-600);">{{ n.count }}</span>
+        </button>
+      </sc-for>
+    </nav>
+
+    <span style="flex: 1;"></span>
+
+    <div>
+      <p style="margin: 0 0 6px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-neutral-600);">This week</p>
+      <p style="margin: 0 0 8px; font-family: var(--font-heading); font-size: 30px; line-height: 1; letter-spacing: -0.03em;">2<span style="font-size: 16px; color: var(--color-neutral-700);"> / 3 posts</span></p>
+      <div style="height: 3px; background: var(--color-neutral-300); overflow: hidden;"><div style="width: 66%; height: 100%; background: #0088b0;"></div></div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--color-divider); padding-top: 16px;">
+      <span style="width: 30px; height: 30px; border-radius: 99px; background: var(--color-neutral-300); display: grid; place-items: center; font-family: var(--font-heading); font-size: 13px; color: var(--color-neutral-800);">JT</span>
+      <span style="font-size: 15px; color: var(--color-neutral-700);">Jayshun Terrell</span>
+    </div>
+  </aside>
+
+  <div style="flex: 1 1 0; min-width: 0;">
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <main style="max-width: 1020px; padding: 60px 56px 130px; animation: v5in 380ms ease both;">
+    <p style="margin: 0 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-700);">Home</p>
+    <h1 style="margin: 0 0 18px; font-family: var(--font-heading); font-weight: 600; font-size: 54px; line-height: 1.02; letter-spacing: -0.03em; max-width: 20ch;">Good evening, Jayshun.</h1>
+    <div style="border-bottom: 3px solid var(--color-text); margin-bottom: 4px;"></div>
+    <div style="border-bottom: 1px solid var(--color-text); margin-bottom: 48px;"></div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end; justify-content: space-between; padding: 30px 32px; border: 1px solid var(--color-neutral-300); border-radius: 12px; background: #fdfdfc; box-shadow: 0 1px 3px rgba(32,30,29,0.04); margin-bottom: 56px;">
+      <div style="flex: 1 1 320px; min-width: 260px;">
+        <p style="margin: 0 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-700);">Unfinished</p>
+        <h2 style="margin: 0 0 4px; font-family: var(--font-heading); font-weight: 600; font-size: 32px; line-height: 1.1; letter-spacing: -0.025em;">The False Wait</h2>
+        <p style="margin: 0 0 16px; font-size: 16px; color: var(--color-neutral-700);">312 words · last touched Friday</p>
+        <div style="display: flex; align-items: center; gap: 12px; max-width: 300px;">
+          <div style="flex: 1; height: 3px; background: var(--color-neutral-300);"><div style="width: 62%; height: 100%; background: #0088b0;"></div></div>
+          <span style="font-size: 14px; color: var(--color-neutral-600);">62%</span>
+        </div>
+      </div>
+      <button sc-camel-on-click="{{ goWrite }}" class="btn btn-primary" style="border-radius: 8px; font-size: 17px; padding: 12px 26px;">Continue writing</button>
+    </div>
+
+    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 20px; border-bottom: 1px solid var(--color-text); padding-bottom: 10px; margin-bottom: 26px;">
+      <h3 style="margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; letter-spacing: -0.02em;">Ready to write</h3>
+      <button sc-camel-on-click="{{ goCatalog }}" style="background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-body); font-size: 15px; color: var(--color-accent-700);" style-hover="color: #0a303e">All {{ angleCount }} angles →</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 32px; margin-bottom: 60px;">
+      <sc-for list="{{ readyAngles }}" as="a" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-neutral-600);">{{ a.source }}</span>
+          <p style="margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.15; letter-spacing: -0.02em;">{{ a.title }}</p>
+          <p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--color-neutral-700);">{{ a.point }}</p>
+          <span style="flex: 1;"></span>
+          <button sc-camel-on-click="{{ a.write }}" class="btn btn-secondary" style="border-radius: 8px; font-size: 15px; align-self: flex-start; margin-top: 8px;">Write this</button>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 56px;">
+      <div style="flex: 1 1 300px; min-width: 270px;">
+        <h3 style="margin: 0 0 4px; font-family: var(--font-heading); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; border-bottom: 1px solid var(--color-text); padding-bottom: 10px;">Scheduled</h3>
+        <sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="2">
+          <div style="display: flex; gap: 18px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--color-divider);">
+            <span style="flex: 0 0 70px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-neutral-600);">{{ u.when }}</span>
+            <span style="flex: 1; font-family: var(--font-heading); font-size: 19px; line-height: 1.25;">{{ u.title }}</span>
+          </div>
+        </sc-for>
+        <button sc-camel-on-click="{{ goPlan }}" style="margin-top: 18px; background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-body); font-size: 15px; color: var(--color-accent-700);" style-hover="color: #0a303e">Open the plan →</button>
+      </div>
+
+      <div style="flex: 1 1 280px; min-width: 260px;">
+        <h3 style="margin: 0 0 20px; font-family: var(--font-heading); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; border-bottom: 1px solid var(--color-text); padding-bottom: 10px;">Your background</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;">
+          <sc-for list="{{ themes }}" as="t" hint-placeholder-count="4">
+            <span class="tag tag-neutral" style="border-radius: 99px; font-size: 14px;">{{ t.label }}</span>
+          </sc-for>
+        </div>
+        <p style="margin: 0 0 18px; font-size: 16px; color: var(--color-neutral-700);">Four sources read. Writing samples would let us match your rhythm.</p>
+        <button sc-camel-on-click="{{ goBackground }}" class="btn btn-secondary" style="border-radius: 8px; font-size: 15px;">Manage sources</button>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isCapture }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width: 800px; padding: 60px 56px 130px; animation: v5in 380ms ease both;">
+    <p style="margin: 0 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-700);">Step one · Capture</p>
+    <h1 style="margin: 0 0 12px; font-family: var(--font-heading); font-weight: 600; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em;">{{ captureHead }}</h1>
+    <p style="margin: 0 0 34px; font-size: 19px; color: var(--color-neutral-700); max-width: 44ch;">{{ captureSub }}</p>
+
+    <div style="display: flex; gap: 26px; border-bottom: 1px solid var(--color-text); margin-bottom: 26px;">
+      <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2">
+        <button sc-camel-on-click="{{ m.pick }}" style="padding: 0 0 10px; border: 0; border-bottom: 2px solid {{ m.line }}; background: none; cursor: pointer; font-family: var(--font-body); font-size: 17px; font-weight: {{ m.weight }}; color: {{ m.fg }}; margin-bottom: -1px;">{{ m.label }}</button>
+      </sc-for>
+    </div>
+
+    <textarea placeholder="{{ capturePh }}" style="width: 100%; min-height: {{ captureH }}; padding: 24px; border: 1px solid var(--color-neutral-300); border-radius: 10px; background: #fff; font-size: 19px; line-height: 1.65; color: var(--color-text); resize: vertical; box-shadow: inset 0 1px 2px rgba(32,30,29,0.05); transition: border-color 140ms ease, box-shadow 140ms ease;"></textarea>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 40px;">
+      <sc-for list="{{ prompts }}" as="p" hint-placeholder-count="3">
+        <button class="btn btn-ghost" style="border-radius: 99px; font-size: 14px; border: 1px solid var(--color-neutral-300);">{{ p.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center;">
+      <button sc-camel-on-click="{{ captureAction }}" class="btn btn-primary" style="border-radius: 8px; font-size: 17px; padding: 12px 26px;">{{ captureCta }}</button>
+      <button sc-camel-on-click="{{ goCatalog }}" style="background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-body); font-size: 15px; color: var(--color-neutral-700);" style-hover="color: var(--color-text)">Save for later</button>
+    </div>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isCatalog }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width: 1020px; padding: 60px 56px 130px; animation: v5in 380ms ease both;">
+    <p style="margin: 0 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-700);">Catalog</p>
+    <h1 style="margin: 0 0 12px; font-family: var(--font-heading); font-weight: 600; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em;">Everything you've captured.</h1>
+    <p style="margin: 0 0 40px; font-size: 19px; color: var(--color-neutral-700);">Nothing expires. Every thought stays claimable.</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; border-bottom: 1px solid var(--color-text); margin-bottom: 8px;">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+        <button sc-camel-on-click="{{ t.pick }}" style="padding: 0 0 10px; border: 0; border-bottom: 2px solid {{ t.line }}; background: none; cursor: pointer; font-family: var(--font-body); font-size: 17px; font-weight: {{ t.weight }}; color: {{ t.fg }}; margin-bottom: -1px;">{{ t.label }} <span style="font-weight: 400; color: var(--color-neutral-600);">{{ t.count }}</span></button>
+      </sc-for>
+    </div>
+
+    <sc-for list="{{ items }}" as="it" hint-placeholder-count="5">
+      <button sc-camel-on-click="{{ it.open }}" style="width: 100%; text-align: left; display: flex; flex-wrap: wrap; gap: 20px; align-items: baseline; justify-content: space-between; padding: 22px 4px; border: 0; border-bottom: 1px solid var(--color-divider); background: none; cursor: pointer; font-family: var(--font-body);" style-hover="background: #eeedeb">
+        <span style="flex: 1 1 320px; min-width: 240px; display: flex; flex-direction: column; gap: 3px;">
+          <span style="font-family: var(--font-heading); font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em;">{{ it.title }}</span>
+          <span style="font-size: 15px; color: var(--color-neutral-700);">{{ it.meta }}</span>
+        </span>
+        <span style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: {{ it.tint }};">{{ it.status }}</span>
+      </button>
+    </sc-for>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isAngles }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width: 920px; padding: 60px 56px 130px; animation: v5in 380ms ease both;">
+    <button sc-camel-on-click="{{ goCatalog }}" style="background: none; border: 0; padding: 0; margin-bottom: 22px; cursor: pointer; font-family: var(--font-body); font-size: 15px; color: var(--color-neutral-700);" style-hover="color: var(--color-text)">← Catalog</button>
+    <p style="margin: 0 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-700);">Step two · Choose an angle</p>
+    <h1 style="margin: 0 0 12px; font-family: var(--font-heading); font-weight: 600; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em;">The 2am night drive</h1>
+    <p style="margin: 0 0 44px; font-size: 19px; color: var(--color-neutral-700);">Four angles. Each one is a different post.</p>
+
+    <sc-for list="{{ angles }}" as="a" hint-placeholder-count="4">
+      <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; justify-content: space-between; padding: 30px 0; border-top: 1px solid var(--color-text);">
+        <div style="flex: 1 1 360px; min-width: 280px;">
+          <h2 style="margin: 0 0 8px; font-family: var(--font-heading); font-weight: 600; font-size: 28px; line-height: 1.12; letter-spacing: -0.025em;">{{ a.title }}</h2>
+          <p style="margin: 0 0 18px; font-size: 18px; line-height: 1.55; color: var(--color-neutral-800); max-width: 48ch;">{{ a.point }}</p>
+          <p style="margin: 0 0 4px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-accent-700);">Why you can say this</p>
+          <p style="margin: 0; padding-left: 16px; border-left: 1px solid var(--color-neutral-400); font-style: italic; font-size: 17px; line-height: 1.5; color: var(--color-neutral-800); max-width: 46ch;">{{ a.why }}</p>
+        </div>
+        <button sc-camel-on-click="{{ a.write }}" class="btn btn-primary" style="border-radius: 8px; font-size: 16px; padding: 11px 22px;">Write this</button>
+      </div>
+    </sc-for>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isWrite }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width: 1140px; padding: 44px 56px 130px; animation: v5in 380ms ease both;">
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 40px;">
+      <button sc-camel-on-click="{{ goAngles }}" style="background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-body); font-size: 15px; color: var(--color-neutral-700);" style-hover="color: var(--color-text)">← Angles</button>
+      <div style="display: flex; align-items: center; gap: 18px;">
+        <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-neutral-600);">Saved just now</span>
+        <button class="btn btn-primary" style="border-radius: 8px; font-size: 16px; padding: 11px 24px;">Publish</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 56px;">
+      <div style="flex: 2 1 480px; min-width: 320px;">
+        <p style="margin: 0 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-700);">Step three · Write</p>
+        <h1 style="margin: 0 0 28px; font-family: var(--font-heading); font-weight: 600; font-size: 44px; line-height: 1.03; letter-spacing: -0.03em;">The False Wait</h1>
+        <textarea placeholder="Start with the moment it happened." style="width: 100%; min-height: 440px; padding: 30px; border: 1px solid var(--color-neutral-300); border-radius: 10px; background: #fff; font-family: var(--font-body); font-size: 19px; line-height: 1.75; color: var(--color-text); resize: vertical; box-shadow: 0 1px 3px rgba(32,30,29,0.04);">I told myself I was waiting for the right moment. Two years of the same sentence, and the moment never came, because it was never a moment. It was a decision I kept postponing by calling it timing.</textarea>
+        <p style="margin: 14px 0 0; font-size: 14px; color: var(--color-neutral-600);">312 words · about 2 min read</p>
+      </div>
+
+      <div style="flex: 1 1 250px; min-width: 240px; border-left: 1px solid var(--color-divider); padding-left: 28px;">
+        <p style="margin: 0 0 22px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-neutral-600);">Your brief</p>
+        <sc-for list="{{ brief }}" as="b" hint-placeholder-count="4">
+          <div style="margin-bottom: 26px;">
+            <p style="margin: 0 0 4px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: {{ b.tint }};">{{ b.label }}</p>
+            <p style="margin: 0; font-size: 17px; line-height: 1.5; color: var(--color-neutral-800);">{{ b.text }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width: 1020px; padding: 60px 56px 130px; animation: v5in 380ms ease both;">
+    <p style="margin: 0 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-700);">The plan</p>
+    <h1 style="margin: 0 0 12px; font-family: var(--font-heading); font-weight: 600; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em;">Two weeks, built from your catalog.</h1>
+    <p style="margin: 0 0 34px; font-size: 19px; color: var(--color-neutral-700);">Change the goal and the order changes.</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 52px;">
+      <span style="font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-neutral-600); margin-right: 6px;">Goal</span>
+      <sc-for list="{{ goals }}" as="g" hint-placeholder-count="3">
+        <button sc-camel-on-click="{{ g.pick }}" style="padding: 8px 16px; border: 1px solid {{ g.border }}; border-radius: 99px; background: {{ g.bg }}; box-shadow: {{ g.shadow }}; text-shadow: {{ g.textShadow }}; font-family: var(--font-body); font-size: 15px; color: {{ g.fg }}; cursor: pointer; transition: filter 140ms ease;" style-hover="filter: brightness(1.06)">{{ g.label }}</button>
+      </sc-for>
+    </div>
+
+    <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="2">
+      <div style="margin-bottom: 52px;">
+        <div style="display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--color-text); padding-bottom: 10px; margin-bottom: 24px;">
+          <h3 style="margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; letter-spacing: -0.02em;">{{ w.label }}</h3>
+          <span style="font-size: 16px; font-style: italic; color: var(--color-neutral-700);">{{ w.theme }}</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 32px;">
+          <sc-for list="{{ w.slots }}" as="s" hint-placeholder-count="3">
+            <button sc-camel-on-click="{{ s.open }}" style="text-align: left; padding: 0; border: 0; background: none; cursor: pointer; font-family: var(--font-body); display: flex; flex-direction: column; gap: 6px; min-height: 130px;" style-hover="opacity: 0.72">
+              <span style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-neutral-600);">{{ s.day }}</span>
+              <span style="font-family: var(--font-heading); font-weight: 600; font-size: 21px; line-height: 1.2; letter-spacing: -0.02em; color: var(--color-text);">{{ s.title }}</span>
+              <span style="flex: 1;"></span>
+              <span style="font-size: 14px; color: {{ s.tint }};">{{ s.kind }}</span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ isBackground }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width: 920px; padding: 60px 56px 130px; animation: v5in 380ms ease both;">
+    <p style="margin: 0 0 10px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-accent-700);">Your background</p>
+    <h1 style="margin: 0 0 12px; font-family: var(--font-heading); font-weight: 600; font-size: 46px; line-height: 1.05; letter-spacing: -0.03em;">What we can back up.</h1>
+    <p style="margin: 0 0 48px; font-size: 19px; color: var(--color-neutral-700); max-width: 46ch;">Every angle we suggest has to point back to something here.</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 48px; border-top: 3px solid var(--color-text); border-bottom: 1px solid var(--color-text); padding: 26px 0; margin-bottom: 52px;">
+      <sc-for list="{{ stats }}" as="s" hint-placeholder-count="3">
+        <div style="flex: 0 1 auto;">
+          <p style="margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 42px; line-height: 1; letter-spacing: -0.04em;">{{ s.value }}</p>
+          <p style="margin: 4px 0 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-neutral-600);">{{ s.label }}</p>
+        </div>
+      </sc-for>
+    </div>
+
+    <h3 style="margin: 0 0 20px; font-family: var(--font-heading); font-weight: 600; font-size: 24px; letter-spacing: -0.02em;">Themes we can support</h3>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 56px;">
+      <sc-for list="{{ themes }}" as="t" hint-placeholder-count="4">
+        <span class="tag tag-accent" style="border-radius: 99px; font-size: 15px;">{{ t.label }}</span>
+      </sc-for>
+    </div>
+
+    <h3 style="margin: 0 0 8px; font-family: var(--font-heading); font-weight: 600; font-size: 24px; letter-spacing: -0.02em; border-bottom: 1px solid var(--color-text); padding-bottom: 10px;">Sources</h3>
+    <sc-for list="{{ sources }}" as="s" hint-placeholder-count="4">
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: baseline; justify-content: space-between; padding: 20px 0; border-bottom: 1px solid var(--color-divider);">
+        <span style="display: flex; flex-direction: column; gap: 2px;">
+          <span style="font-family: var(--font-heading); font-weight: 600; font-size: 20px; letter-spacing: -0.015em;">{{ s.name }}</span>
+          <span style="font-size: 15px; color: var(--color-neutral-700);">{{ s.meta }}</span>
+        </span>
+        <span style="font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: {{ s.tint }};">{{ s.state }}</span>
+      </div>
+    </sc-for>
+    <button class="btn btn-secondary" style="border-radius: 8px; font-size: 15px; margin-top: 28px;">Add a source</button>
+  </main>
+  </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:940}}">
+const ANGLES = [
+  { title: "Proof Addiction", point: "You built the hard part of every idea to prove you could, then stopped before anyone could judge it.", why: "Six repos, all finished at the engine, none at the front door." },
+  { title: "The 90% Graveyard", point: "Four apps at ninety percent. The last ten percent was never technical.", why: "Your commit history stops in the same place every time." },
+  { title: "The False Wait", point: "Two years of calling a decision \u201ctiming.\u201d", why: "You said the same sentence in three different years.", written: true },
+  { title: "Mid-Climb", point: "You left while you were still being promoted \u2014 a different story than burning out.", why: "Your r\u00e9sum\u00e9 shows the raise six weeks before you resigned." }
+];
+
+const ITEMS = {
+  Thoughts: [
+    { title: "Nobody warns you that a strength has an expiry date", meta: "Typed \u00b7 2 days ago", status: "New", to: "capture" },
+    { title: "The record label and patriarchy are the same shape", meta: "Voice note 1:14 \u00b7 3 days ago", status: "New", to: "capture" },
+    { title: "Everyone optimizes the part they already like doing", meta: "Typed \u00b7 last week", status: "Angled", hot: true, to: "angles" }
+  ],
+  Stories: [
+    { title: "The 2am night drive", meta: "Told Jul 28 \u00b7 four angles", status: "2 waiting", hot: true, to: "angles" },
+    { title: "Leaving the agency mid-climb", meta: "Told Jul 19 \u00b7 three angles", status: "1 written", to: "angles" },
+    { title: "Hiring my first contractor", meta: "Started Jul 22", status: "Unfinished", to: "capture" }
+  ],
+  Angles: ANGLES.map(a => ({ title: a.title, meta: a.point, status: a.written ? "Written" : "Ready", hot: !a.written, to: "write" })),
+  Drafts: [
+    { title: "The False Wait", meta: "312 words \u00b7 62%", status: "In progress", hot: true, to: "write" },
+    { title: "From ones and zeros to people", meta: "Published Aug 1", status: "Live", to: "write" },
+    { title: "Why process beats progress", meta: "Published Jul 25", status: "Live", to: "write" },
+    { title: "The tool I built to avoid the work", meta: "Published Jul 18", status: "Live", to: "write" },
+    { title: "Nobody hires a generalist twice", meta: "Published Jul 4", status: "Live", to: "write" }
+  ]
+};
+
+const WEEKS = [
+  { label: "Week one", theme: "inside the problem", slots: [
+    { day: "Mon 8", title: "Proof Addiction", kind: "Story post" },
+    { day: "Wed 10", title: "The 90% Graveyard", kind: "Story post" },
+    { day: "Fri 12", title: "A strength with an expiry date", kind: "Short thought" }
+  ]},
+  { label: "Week two", theme: "what you did about it", slots: [
+    { day: "Mon 15", title: "Mid-Climb", kind: "Story post" },
+    { day: "Wed 17", title: "Hiring someone to do what I love", kind: "Story post" },
+    { day: "Fri 19", title: "Two years of the same sentence", kind: "Series, part one" }
+  ]}
+];
+
+const GOALS = ["Be known for one thing", "More engagement", "Attract clients"];
+
+class Component extends DCLogic {
+  state = { screen: 'home', mode: 'Thought', tab: 'Stories', goal: GOALS[0] };
+
+  go(screen) { this.setState({ screen }); window.scrollTo(0, 0); }
+
+  renderVals() {
+    const s = this.state;
+    const at = k => s.screen === k;
+    const story = s.mode === 'Story';
+    const navDef = [
+      { label: 'Home', key: 'home', count: '' },
+      { label: 'Capture', key: 'capture', count: '' },
+      { label: 'Catalog', key: 'catalog', count: String(Object.values(ITEMS).reduce((n, a) => n + a.length, 0)) },
+      { label: 'The plan', key: 'plan', count: String(WEEKS.reduce((n, w) => n + w.slots.length, 0)) },
+      { label: 'Background', key: 'background', count: '4' }
+    ];
+
+    return {
+      dateline: "Tuesday, September 9",
+      isHome: at('home'), isCapture: at('capture'), isCatalog: at('catalog'),
+      isAngles: at('angles'), isWrite: at('write'), isPlan: at('plan'), isBackground: at('background'),
+
+      nav: navDef.map(n => ({
+        label: n.label, count: n.count,
+        bg: at(n.key) ? '#eae9e7' : 'transparent',
+        fg: at(n.key) ? 'var(--color-text)' : 'var(--color-neutral-800)',
+        spine: at(n.key) ? '#0088b0' : 'transparent',
+        weight: at(n.key) ? 600 : 400,
+        go: () => this.go(n.key)
+      })),
+
+      angleCount: ITEMS.Angles.length,
+      readyAngles: ANGLES.filter(a => !a.written).slice(0, 3).map(a => ({
+        title: a.title, point: a.point, source: "From the 2am night drive",
+        write: () => this.go('write')
+      })),
+      upcoming: [
+        { when: "Wed 10", title: "Proof Addiction" },
+        { when: "Fri 12", title: "A strength with an expiry date" }
+      ],
+      themes: ["Shipping fear", "Solo building", "Leaving corporate", "Hiring"].map(label => ({ label })),
+
+      captureHead: story ? "What happened?" : "What's on your mind?",
+      captureSub: story ? "One thing that actually happened. We'll find the angles." : "One line is enough. We'll come back to it.",
+      capturePh: story ? "Start where it started \u2014 the moment, the place, who was there." : "A sentence, a half-thought, a question.",
+      captureH: story ? '260px' : '150px',
+      captureCta: story ? "Find my angles" : "Save to catalog",
+      captureAction: () => this.go(story ? 'angles' : 'catalog'),
+      modes: ['Thought', 'Story'].map(label => ({
+        label,
+        pick: () => this.setState({ mode: label }),
+        line: s.mode === label ? '#0088b0' : 'transparent',
+        fg: s.mode === label ? 'var(--color-text)' : 'var(--color-neutral-700)',
+        weight: s.mode === label ? 600 : 400
+      })),
+      prompts: (story
+        ? ["What did it cost you?", "Who else was there?", "What did you believe then?"]
+        : ["Add a voice note", "Link something I built", "Import from GitHub"]).map(label => ({ label })),
+
+      tabs: ['Thoughts', 'Stories', 'Angles', 'Drafts'].map(label => ({
+        label, count: (ITEMS[label] || []).length,
+        pick: () => this.setState({ tab: label }),
+        fg: s.tab === label ? 'var(--color-text)' : 'var(--color-neutral-700)',
+        weight: s.tab === label ? 600 : 400,
+        line: s.tab === label ? '#0088b0' : 'transparent'
+      })),
+      items: (ITEMS[s.tab] || []).map(it => ({
+        title: it.title, meta: it.meta, status: it.status,
+        tint: it.hot ? 'var(--color-accent-700)' : 'var(--color-neutral-600)',
+        open: () => this.go(it.to)
+      })),
+
+      angles: ANGLES.map(a => ({
+        title: a.title, point: a.point, why: a.why,
+        write: () => this.go('write')
+      })),
+
+      brief: [
+        { label: "The angle", text: "Two years of calling a decision \u201ctiming.\u201d", tint: 'var(--color-accent-700)' },
+        { label: "Still open", text: "What the two years actually cost you.", tint: '#a8005a' },
+        { label: "Your proof", text: "You said the same sentence in 2022, 2023 and 2024.", tint: 'var(--color-neutral-600)' },
+        { label: "How to close", text: "Name the decision you finally made, not the lesson.", tint: 'var(--color-neutral-600)' }
+      ],
+
+      goals: GOALS.map(label => ({
+        label,
+        pick: () => this.setState({ goal: label }),
+        bg: s.goal === label ? 'linear-gradient(180deg, #1aa3c9 0%, #0088b0 48%, #00779b 100%)' : 'linear-gradient(180deg, #ffffff 0%, #f4f2f0 100%)',
+        fg: s.goal === label ? '#fff' : 'var(--color-neutral-800)',
+        border: s.goal === label ? '#00647f' : 'var(--color-neutral-400)',
+        shadow: s.goal === label ? 'inset 0 1px 0 rgba(255,255,255,0.30), 0 1px 2px rgba(10,48,62,0.22)' : 'inset 0 1px 0 rgba(255,255,255,0.85), 0 1px 2px rgba(32,30,29,0.10)',
+        textShadow: s.goal === label ? '0 1px 0 rgba(0,0,0,0.14)' : 'none'
+      })),
+      weeks: WEEKS.map(w => ({
+        label: w.label, theme: w.theme,
+        slots: w.slots.map(sl => ({
+          day: sl.day, title: sl.title, kind: sl.kind,
+          tint: sl.kind === 'Short thought' ? '#a8005a' : 'var(--color-accent-700)',
+          open: () => this.go('write')
+        }))
+      })),
+
+      stats: [
+        { value: "4", label: "Sources read" },
+        { value: String(ITEMS.Angles.length), label: "Angles found" },
+        { value: "5", label: "Posts published" }
+      ],
+      sources: [
+        { name: "R\u00e9sum\u00e9", meta: "PDF \u00b7 uploaded Jul 12", state: "Read", tint: 'var(--color-accent-700)' },
+        { name: "Four project write-ups", meta: "Pasted \u00b7 Jul 12", state: "Read", tint: 'var(--color-accent-700)' },
+        { name: "Intake conversation", meta: "18 minutes \u00b7 Jul 12", state: "Read", tint: 'var(--color-accent-700)' },
+        { name: "Writing samples", meta: "Would let us match your rhythm", state: "Not added", tint: '#a8005a' }
+      ],
+
+      goHome: () => this.go('home'),
+      goCapture: () => this.go('capture'),
+      goCatalog: () => this.go('catalog'),
+      goAngles: () => this.go('angles'),
+      goWrite: () => this.go('write'),
+      goPlan: () => this.go('plan'),
+      goBackground: () => this.go('background')
+    };
+  }
+}
+</script>
+
+
+</body></html>

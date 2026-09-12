@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: voice-iq
+    description: Voice IQ workspace operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /workspace:
+    get:
+      operationId: getWorkspace
+      tags: [voice-iq]
+      summary: Get the saved Voice IQ workspace
+      responses:
+        "200":
+          description: Saved workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+    put:
+      operationId: saveWorkspace
+      tags: [voice-iq]
+      summary: Save the Voice IQ workspace
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WorkspaceInput"
+      responses:
+        "200":
+          description: Saved workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Workspace"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    Workspace:
+      type: object
+      required: [id, data, updatedAt]
+      properties:
+        id:
+          type: integer
+        data:
+          $ref: "#/components/schemas/WorkspaceData"
+        updatedAt:
+          type: string
+          format: date-time
+    WorkspaceInput:
+      type: object
+      required: [data]
+      properties:
+        data:
+          $ref: "#/components/schemas/WorkspaceData"
+    WorkspaceData:
+      type: object
+      required: [captures, draft, planGoal, sources, published, selectedCaptureId, selectedAngle]
+      properties:
+        captures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Capture"
+        draft:
+          type: string
+        planGoal:
+          type: string
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+        published:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublishedPost"
+        selectedCaptureId:
+          type: ["string", "null"]
+        selectedAngle:
+          type: ["string", "null"]
+    Capture:
+      type: object
+      required: [id, title, body, kind, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        kind:
+          type: string
+          enum: [Story, Thought]
+        createdAt:
+          type: string
+          format: date-time
+    Source:
+      type: object
+      required: [id, name, meta, state]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        meta:
+          type: string
+        state:
+          type: string
+    PublishedPost:
+      type: object
+      required: [id, title, body, publishedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
+
