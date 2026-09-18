@@ -9,10 +9,11 @@ import type { Angle } from './angle';
 import type { CaptureRecord } from './captureRecord';
 import type { CatalogResponseCounts } from './catalogResponseCounts';
 import type { CatalogTab } from './catalogTab';
+import type { Draft } from './draft';
 
 export interface CatalogResponse {
   tab: CatalogTab;
-  items: (CaptureRecord | Angle)[];
+  items: (CaptureRecord | Angle | Draft)[];
   counts: CatalogResponseCounts;
   totalCount: number;
   /** @nullable */

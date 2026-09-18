@@ -1,4 +1,4 @@
-import { anglesTable, db, capturesTable, workspacesTable } from "@workspace/db";
+import { anglesTable, db, capturesTable, workspacesTable, draftsTable } from "@workspace/db";
 import { and, desc, eq, lt, or, sql, type SQL } from "drizzle-orm";
 import { listCatalogAngles } from "./angleCatalog";
 
@@ -175,15 +175,29 @@ async function migrateLegacyWorkspaceCaptures(userId: string) {
 export async function getCatalog(userId: string, tab: CatalogTab, cursor: string | undefined, requestedLimit: number) {
   await migrateLegacyWorkspaceCaptures(userId);
   const limit = Math.min(Math.max(requestedLimit || 20, 1), maxPageSize);
+  const [draftTotal] = await db.select({ count: sql<number>`count(*)::int` }).from(draftsTable).where(eq(draftsTable.userId, userId));
+  if (tab === "drafts") {
+    const key = cursor ? JSON.parse(Buffer.from(cursor, "base64url").toString("utf8")) as { lastOpenedAt: string; updatedAt: string; id: string } : null;
+    const rows = await db.select({ draft: draftsTable, angle: anglesTable, captureId: capturesTable.id }).from(draftsTable)
+      .innerJoin(anglesTable, eq(anglesTable.id, draftsTable.angleId)).innerJoin(capturesTable, eq(capturesTable.id, anglesTable.captureId))
+      .where(eq(draftsTable.userId, userId)).orderBy(desc(draftsTable.lastOpenedAt), desc(draftsTable.updatedAt), desc(draftsTable.id));
+    const filtered = key ? rows.filter(({ draft }) => {
+      const lo = draft.lastOpenedAt?.toISOString() ?? ""; const klo = key.lastOpenedAt ?? "";
+      return lo < klo || (lo === klo && (draft.updatedAt.toISOString() < key.updatedAt || (draft.updatedAt.toISOString() === key.updatedAt && draft.id < key.id)));
+    }) : rows;
+    const page = filtered.slice(0, limit + 1), items = page.slice(0, limit), last = items.at(-1)?.draft, hasMore = page.length > limit;
+    const counts = await catalogCounts(userId, Number(draftTotal?.count ?? 0));
+    return { tab, items: items.map(({ draft, angle, captureId }) => ({ ...draft, completeness: Number(draft.completeness), captureId, bodyPreview: draft.body.slice(0, 280), angleTitle: angle.title })), counts, totalCount: counts.thoughts + counts.stories + counts.angles + counts.drafts, nextCursor: hasMore && last ? Buffer.from(JSON.stringify({ lastOpenedAt: last.lastOpenedAt?.toISOString() ?? "", updatedAt: last.updatedAt.toISOString(), id: last.id })).toString("base64url") : null, hasMore };
+  }
   if (tab === "angles") {
     const [angles, captureCounts] = await Promise.all([
       listCatalogAngles(userId, cursor, limit),
       db.select({ mode: capturesTable.mode, count: sql<number>`count(*)::int` }).from(capturesTable)
         .where(and(eq(capturesTable.userId, userId), sql`${capturesTable.status} <> 'archived'`)).groupBy(capturesTable.mode),
     ]);
-    const counts = { thoughts: 0, stories: 0, angles: angles.total, drafts: 0 };
+    const counts = await catalogCounts(userId, Number(draftTotal?.count ?? 0), angles.total);
     for (const row of captureCounts) counts[row.mode === "thought" ? "thoughts" : "stories"] = row.count;
-    return { tab, items: angles.items, counts, totalCount: counts.thoughts + counts.stories + counts.angles, nextCursor: angles.nextCursor, hasMore: angles.hasMore };
+    return { tab, items: angles.items, counts, totalCount: counts.thoughts + counts.stories + counts.angles + counts.drafts, nextCursor: angles.nextCursor, hasMore: angles.hasMore };
   }
   const decoded = decodeCursor(cursor);
   const tabMode = tab === "thoughts" ? "thought" : tab === "stories" ? "story" : undefined;
@@ -204,8 +218,18 @@ export async function getCatalog(userId: string, tab: CatalogTab, cursor: string
   }).from(capturesTable).where(and(eq(capturesTable.userId, userId), sql`${capturesTable.status} <> 'archived'`)).groupBy(capturesTable.mode);
   const [angleCount] = await db.select({ count: sql<number>`count(*)::int` }).from(anglesTable)
     .where(and(eq(anglesTable.userId, userId), sql`${anglesTable.status} <> 'dismissed'`));
-  const counts = { thoughts: 0, stories: 0, angles: Number(angleCount?.count ?? 0), drafts: 0 };
+  const counts = await catalogCounts(userId, Number(draftTotal?.count ?? 0), Number(angleCount?.count ?? 0));
   for (const row of countRows) counts[row.mode === "thought" ? "thoughts" : "stories"] = row.count;
   const next = hasMore && items.at(-1) ? encodeCursor(items.at(-1)!.createdAt, items.at(-1)!.id) : null;
-  return { tab, items: items.map(toCaptureResponse), counts, totalCount: counts.thoughts + counts.stories + counts.angles, nextCursor: next, hasMore };
+  return { tab, items: items.map(toCaptureResponse), counts, totalCount: counts.thoughts + counts.stories + counts.angles + counts.drafts, nextCursor: next, hasMore };
+}
+
+async function catalogCounts(userId: string, drafts: number, angleCount?: number) {
+  const rows = await db.select({ mode: capturesTable.mode, count: sql<number>`count(*)::int` }).from(capturesTable).where(and(eq(capturesTable.userId, userId), sql`${capturesTable.status} <> 'archived'`)).groupBy(capturesTable.mode);
+  if (angleCount === undefined) {
+    const [result] = await db.select({ count: sql<number>`count(*)::int` }).from(anglesTable)
+      .where(and(eq(anglesTable.userId, userId), sql`${anglesTable.status} <> 'dismissed'`));
+    angleCount = Number(result?.count ?? 0);
+  }
+  return { thoughts: Number(rows.find((r) => r.mode === "thought")?.count ?? 0), stories: Number(rows.find((r) => r.mode === "story")?.count ?? 0), angles: angleCount, drafts };
 }

@@ -328,6 +328,7 @@ export async function resumeQueuedExtractions() {
   }
   const queued = await db.select({ id: jobsTable.id }).from(jobsTable)
     .where(and(
+      inArray(jobsTable.kind, ["extract_source", "extract_capture"]),
       lt(jobsTable.attempts, 3),
       or(
         and(eq(jobsTable.status, "queued"), lte(jobsTable.availableAt, new Date())),

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { getGetCatalogQueryKey, useGetCatalog } from "@workspace/api-client-react";
-import type { Angle, CatalogTab, CaptureRecord } from "@workspace/api-client-react/schemas";
+import type { Angle, CatalogTab, CaptureRecord, Draft } from "@workspace/api-client-react/schemas";
 
 const tabs: { value: CatalogTab; label: string }[] = [
   { value: "thoughts", label: "Thoughts" },
@@ -21,7 +21,7 @@ export default function Catalog() {
   const tab = tabs.some((candidate) => candidate.value === requestedTab) ? requestedTab! : "thoughts";
   const [pageTab, setPageTab] = useState<CatalogTab>(tab);
   const [cursor, setCursor] = useState<string | undefined>();
-  const [pages, setPages] = useState<Record<string, (CaptureRecord | Angle)[]>>({});
+  const [pages, setPages] = useState<Record<string, (CaptureRecord | Angle | Draft)[]>>({});
   const [pageOrder, setPageOrder] = useState<string[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const queryCursor = pageTab === tab ? cursor : undefined;
@@ -86,14 +86,18 @@ export default function Catalog() {
       <div aria-live="polite">
         {items.map((item) => {
           const capture = "bodyPreview" in item;
+          const angle = "premise" in item;
+          const preview = capture ? item.bodyPreview : angle ? item.premise : item.body;
+          const draftRecord = !capture && !angle ? item as Draft & { angleTitle?: string; bodyPreview?: string } : null;
+          const destination = capture ? `/capture?id=${item.id}` : angle ? `/angles?captureId=${item.captureId}` : `/write?draftId=${item.id}`;
           return (
-          <button key={item.id} type="button" data-testid={`row-catalog-${item.id}`} onClick={() => setLocation(capture ? `/capture?id=${item.id}` : `/angles?captureId=${item.captureId}`)} style={{ width: "100%", textAlign: "left", display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "baseline", justifyContent: "space-between", padding: "22px 4px", border: "0", borderBottom: "1px solid var(--color-divider)", background: "none", cursor: "pointer", fontFamily: "var(--font-body)" }}>
+           <button key={item.id} type="button" data-testid={`row-catalog-${item.id}`} onClick={() => setLocation(destination)} style={{ width: "100%", textAlign: "left", display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "baseline", justifyContent: "space-between", padding: "22px 4px", border: "0", borderBottom: "1px solid var(--color-divider)", background: "none", cursor: "pointer", fontFamily: "var(--font-body)" }}>
             <span style={{ flex: "1 1 320px", minWidth: "240px", display: "flex", flexDirection: "column", gap: "5px" }}>
               <span data-testid={`title-capture-${item.id}`} style={{ fontFamily: "var(--font-heading)", fontWeight: "600", fontSize: "22px", lineHeight: "1.2", letterSpacing: "-0.02em" }}>{item.title}</span>
-              <span data-testid={`preview-catalog-${item.id}`} style={{ fontSize: "15px", color: "var(--color-neutral-700)" }}>{capture ? item.bodyPreview : item.premise}</span>
-              <span style={{ fontSize: "13px", color: "var(--color-neutral-600)" }}>{capture ? `${item.mode === "story" ? "Story" : "Thought"} · Saved ${dateLabel(item.updatedAt)}` : `Angle · ${item.status} · Saved ${dateLabel(item.updatedAt)}`}</span>
+               <span data-testid={`preview-catalog-${item.id}`} style={{ fontSize: "15px", color: "var(--color-neutral-700)" }}>{draftRecord?.bodyPreview ?? preview}</span>
+               <span style={{ fontSize: "13px", color: "var(--color-neutral-600)" }}>{capture ? `${item.mode === "story" ? "Story" : "Thought"} · Saved ${dateLabel(item.updatedAt)}` : angle ? `Angle · ${item.status} · Saved ${dateLabel(item.updatedAt)}` : `Draft${draftRecord?.angleTitle ? ` · ${draftRecord.angleTitle}` : ""} · ${Math.round(item.completeness * 100)}% complete · Saved ${dateLabel(item.updatedAt)}`}</span>
             </span>
-            <span data-testid={`status-catalog-${item.id}`} style={{ fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", color: capture && item.status === "incomplete" ? "#a36b28" : "var(--color-accent-700)" }}>{capture && item.status === "incomplete" ? "Unfinished" : item.status}</span>
+             <span data-testid={`status-catalog-${item.id}`} style={{ fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", color: capture && item.status === "incomplete" ? "#a36b28" : "var(--color-accent-700)" }}>{capture ? (item.status === "incomplete" ? "Unfinished" : item.status) : item.status}</span>
           </button>
           );
         })}

@@ -241,9 +241,10 @@ export const CreateSourceResponse = zod.object({
 }),
   "job": zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -349,6 +350,18 @@ export const GetCatalogResponse = zod.object({
 })),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+}),zod.object({
+  "id": zod.string().uuid(),
+  "angleId": zod.string().uuid(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "wordCount": zod.number().int(),
+  "completeness": zod.number(),
+  "status": zod.enum(['in_progress', 'ready', 'published', 'abandoned']),
+  "lastOpenedAt": zod.coerce.date().nullish(),
+  "version": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })])),
   "counts": zod.object({
   "thoughts": zod.number().int(),
@@ -441,9 +454,10 @@ export const CreateCaptureAnglesParams = zod.object({
 export const CreateCaptureAnglesResponse = zod.object({
   "job": zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -515,9 +529,10 @@ export const GetCaptureAnglesStatusResponse = zod.object({
 })),
   "latestJob": zod.union([zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -566,6 +581,184 @@ export const DismissAngleResponse = zod.object({
 
 
 /**
+ * @summary Create or resume an evidence-backed draft
+ */
+export const CreateDraftParams = zod.object({
+  "angleId": zod.coerce.string().uuid()
+})
+
+export const CreateDraftResponse = zod.object({
+  "draftId": zod.string().uuid(),
+  "job": zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+export const GetDraftParams = zod.object({
+  "draftId": zod.coerce.string().uuid()
+})
+
+export const GetDraftResponse = zod.object({
+  "id": zod.string().uuid(),
+  "angleId": zod.string().uuid(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "wordCount": zod.number().int(),
+  "completeness": zod.number(),
+  "status": zod.enum(['in_progress', 'ready', 'published', 'abandoned']),
+  "lastOpenedAt": zod.coerce.date().nullish(),
+  "version": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "draftId": zod.string().uuid(),
+  "kind": zod.enum(['angle', 'open_question', 'proof', 'closing']),
+  "label": zod.string(),
+  "body": zod.string(),
+  "evidenceId": zod.string().uuid().nullable(),
+  "resolved": zod.boolean(),
+  "position": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "latestJob": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "revisionCount": zod.number().int(),
+  "angle": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "rationale": zod.string(),
+  "captureId": zod.string().uuid()
+}),zod.null()])
+}))
+
+
+export const UpdateDraftParams = zod.object({
+  "draftId": zod.coerce.string().uuid()
+})
+
+export const updateDraftBodyTitleMax = 180;
+
+export const updateDraftBodyBodyMax = 200000;
+
+
+
+export const UpdateDraftBody = zod.object({
+  "baseVersion": zod.number().int(),
+  "title": zod.string().max(updateDraftBodyTitleMax),
+  "body": zod.string().max(updateDraftBodyBodyMax)
+})
+
+export const UpdateDraftResponse = zod.object({
+  "id": zod.string().uuid(),
+  "angleId": zod.string().uuid(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "wordCount": zod.number().int(),
+  "completeness": zod.number(),
+  "status": zod.enum(['in_progress', 'ready', 'published', 'abandoned']),
+  "lastOpenedAt": zod.coerce.date().nullish(),
+  "version": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const UpdateBriefItemParams = zod.object({
+  "briefItemId": zod.coerce.string().uuid()
+})
+
+export const UpdateBriefItemBody = zod.object({
+  "resolved": zod.boolean()
+})
+
+export const UpdateBriefItemResponse = zod.object({
+  "id": zod.string().uuid(),
+  "angleId": zod.string().uuid(),
+  "title": zod.string(),
+  "body": zod.string(),
+  "wordCount": zod.number().int(),
+  "completeness": zod.number(),
+  "status": zod.enum(['in_progress', 'ready', 'published', 'abandoned']),
+  "lastOpenedAt": zod.coerce.date().nullish(),
+  "version": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).and(zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "draftId": zod.string().uuid(),
+  "kind": zod.enum(['angle', 'open_question', 'proof', 'closing']),
+  "label": zod.string(),
+  "body": zod.string(),
+  "evidenceId": zod.string().uuid().nullable(),
+  "resolved": zod.boolean(),
+  "position": zod.number().int(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "latestJob": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}),zod.null()]),
+  "revisionCount": zod.number().int(),
+  "angle": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "rationale": zod.string(),
+  "captureId": zod.string().uuid()
+}),zod.null()])
+}))
+
+
+export const GetDraftRevisionsParams = zod.object({
+  "draftId": zod.coerce.string().uuid()
+})
+
+export const GetDraftRevisionsResponse = zod.object({
+  "revisions": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "draftId": zod.string().uuid(),
+  "body": zod.string(),
+  "version": zod.number().int(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+/**
  * @summary Retry extraction for a failed source
  */
 export const RetrySourceParams = zod.object({
@@ -574,9 +767,10 @@ export const RetrySourceParams = zod.object({
 
 export const RetrySourceResponse = zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -594,9 +788,10 @@ export const GetJobParams = zod.object({
 
 export const GetJobResponse = zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),

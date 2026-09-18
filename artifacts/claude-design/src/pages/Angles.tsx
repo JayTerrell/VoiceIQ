@@ -12,6 +12,7 @@ import {
   useGetCaptureAngles,
   useGetCaptureAnglesStatus,
   useGetJob,
+  useCreateDraft,
 } from "@workspace/api-client-react";
 import type { Angle } from "@workspace/api-client-react/schemas";
 import { useQueryClient } from "@tanstack/react-query";
@@ -28,10 +29,14 @@ function AngleCard({
   angle,
   onDismiss,
   dismissing,
+  onDraft,
+  drafting,
 }: {
   angle: Angle;
   onDismiss: (angle: Angle) => void;
   dismissing: boolean;
+  onDraft: (angle: Angle) => void;
+  drafting: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -63,7 +68,7 @@ function AngleCard({
           )}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-end" }}>
-          <span style={{ fontSize: "13px", color: "var(--color-neutral-600)" }}>Drafting comes next</span>
+           <button type="button" data-testid={`button-draft-angle-${angle.id}`} onClick={() => onDraft(angle)} disabled={drafting} className="btn btn-primary" style={{ fontSize: "14px" }}>{drafting ? "Starting…" : "Draft this angle"}</button>
           <button type="button" data-testid={`button-dismiss-angle-${angle.id}`} onClick={() => setShowForm((value) => !value)} className="btn btn-ghost" style={{ fontSize: "14px" }}>Dismiss</button>
         </div>
       </div>
@@ -96,6 +101,8 @@ export default function Angles() {
   const job = useGetJob(jobId ?? "", { query: { enabled: Boolean(jobId), queryKey: getGetJobQueryKey(jobId ?? "") } });
   const createAngles = useCreateCaptureAngles();
   const dismissAngle = useDismissAngle();
+  const createDraft = useCreateDraft();
+  const [draftingAngleId, setDraftingAngleId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!captureId) {
@@ -157,6 +164,16 @@ export default function Angles() {
       setDismissError(cause instanceof Error ? cause.message : "Could not dismiss this angle.");
     }
   };
+  const draft = async (angle: Angle) => {
+    setDraftingAngleId(angle.id);
+    try {
+      const result = await createDraft.mutateAsync({ angleId: angle.id });
+      setLocation(`/write?draftId=${encodeURIComponent(result.draftId)}&jobId=${encodeURIComponent(result.job.id)}`);
+      void queryClient.invalidateQueries({ queryKey: getGetCatalogQueryKey({ tab: "drafts", limit: 15 }) });
+    } catch (cause) {
+      setQueueError(cause instanceof Error ? cause.message : "Could not start this draft.");
+    } finally { setDraftingAngleId(null); }
+  };
 
   if (!captureId) return <main className="animate-v5in" style={{ padding: "60px 56px" }}><p role="alert">Choose a story to find angles from.</p></main>;
   if (capture.isLoading) return <main className="animate-v5in" style={{ padding: "60px 56px" }}><p>Loading your story…</p></main>;
@@ -178,11 +195,11 @@ export default function Angles() {
       {dismissError && <p data-testid="status-dismiss-error" role="alert" style={{ color: "#a33a32" }}>{dismissError}</p>}
       {!activeJob && currentJob?.status === "succeeded" && !listed.length && <div data-testid="empty-angles-defensible" style={{ padding: "28px 0", borderTop: "1px solid var(--color-text)" }}><h2 style={{ fontFamily: "var(--font-heading)", fontSize: "28px" }}>No defensible angles yet.</h2><p>We couldn’t find a claim we could support with your evidence. Add more context to the story or try again later.</p></div>}
 
-      {shortlisted.map((angle) => <AngleCard key={angle.id} angle={angle} dismissing={dismissAngle.isPending} onDismiss={(item) => { const form = document.getElementById(`dismiss-reason-${item.id}`) as HTMLInputElement | null; void dismiss(item, form?.value ?? ""); }} />)}
+       {shortlisted.map((angle) => <AngleCard key={angle.id} angle={angle} drafting={draftingAngleId === angle.id} onDraft={draft} dismissing={dismissAngle.isPending} onDismiss={(item) => { const form = document.getElementById(`dismiss-reason-${item.id}`) as HTMLInputElement | null; void dismiss(item, form?.value ?? ""); }} />)}
       {proposed.length > 0 && (
         <div style={{ marginTop: shortlisted.length ? "12px" : "0" }}>
           <button type="button" data-testid="button-toggle-proposed-angles" onClick={() => setShowMore((value) => !value)} className="btn btn-ghost">{showMore ? "Show fewer angles" : `Show ${proposed.length} more angle${proposed.length === 1 ? "" : "s"}`}</button>
-          {visibleProposed.map((angle) => <AngleCard key={angle.id} angle={angle} dismissing={dismissAngle.isPending} onDismiss={(item) => { const form = document.getElementById(`dismiss-reason-${item.id}`) as HTMLInputElement | null; void dismiss(item, form?.value ?? ""); }} />)}
+           {visibleProposed.map((angle) => <AngleCard key={angle.id} angle={angle} drafting={draftingAngleId === angle.id} onDraft={draft} dismissing={dismissAngle.isPending} onDismiss={(item) => { const form = document.getElementById(`dismiss-reason-${item.id}`) as HTMLInputElement | null; void dismiss(item, form?.value ?? ""); }} />)}
         </div>
       )}
       {!activeJob && currentJob?.status !== "failed" && (

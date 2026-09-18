@@ -24,15 +24,22 @@ import type {
   AngleGenerationResult,
   AngleStatus,
   BackgroundResponse,
+  BriefItemUpdate,
   CaptureInput,
   CaptureRecord,
   CaptureUpdate,
   CatalogResponse,
   CreateCaptureAngles409,
+  CreateDraftResult,
   CreateSourceInput,
   CreateSourceResult,
   DismissAngleInput,
+  Draft,
+  DraftConflict,
+  DraftDetail,
+  DraftUpdate,
   GetCatalogParams,
+  GetDraftRevisions200,
   HealthStatus,
   Job,
   UpdateCapture409,
@@ -1298,6 +1305,388 @@ export const useDismissAngle = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getDismissAngleMutationOptions(options));
     }
+
+export const getCreateDraftUrl = (angleId: string,) => {
+
+
+
+
+  return `/api/angles/${angleId}/draft`
+}
+
+/**
+ * @summary Create or resume an evidence-backed draft
+ */
+export const createDraft = async (angleId: string, options?: Parameters<typeof customFetch>[1]): Promise<CreateDraftResult> => {
+
+  return customFetch<CreateDraftResult>(getCreateDraftUrl(angleId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateDraftMutationKey = () => ['createDraft'] as const;
+
+export const getCreateDraftMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDraft>>, TError,CreateDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createDraft>>, TError,CreateDraftMutationVariables, TContext> => {
+
+const mutationKey = getCreateDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createDraft>>, CreateDraftMutationVariables> = (props) => {
+          const {angleId} = props ?? {};
+
+          return  createDraft(angleId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateDraftMutationResult = NonNullable<Awaited<ReturnType<typeof createDraft>>>
+
+    export type CreateDraftMutationError = ErrorType<unknown>
+    export type CreateDraftMutationVariables = {angleId: string}
+
+    /**
+ * @summary Create or resume an evidence-backed draft
+ */
+export const useCreateDraft = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDraft>>, TError,CreateDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createDraft>>,
+        TError,
+        CreateDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateDraftMutationOptions(options));
+    }
+
+export const getGetDraftUrl = (draftId: string,) => {
+
+
+
+
+  return `/api/drafts/${draftId}`
+}
+
+export const getDraft = async (draftId: string, options?: Parameters<typeof customFetch>[1]): Promise<DraftDetail> => {
+
+  return customFetch<DraftDetail>(getGetDraftUrl(draftId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDraftQueryKey = (draftId: string,) => {
+    return [
+    `/api/drafts/${draftId}`
+    ] as const;
+    }
+
+
+export const getGetDraftQueryOptions = <TData = Awaited<ReturnType<typeof getDraft>>, TError = ErrorType<unknown>>(draftId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDraftQueryKey(draftId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDraft>>> = ({ signal }) => getDraft(draftId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: draftId !== null && draftId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDraft>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDraftQueryResult = NonNullable<Awaited<ReturnType<typeof getDraft>>>
+export type GetDraftQueryError = ErrorType<unknown>
+
+
+
+export function useGetDraft<TData = Awaited<ReturnType<typeof getDraft>>, TError = ErrorType<unknown>>(
+ draftId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDraft>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDraftQueryOptions(draftId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateDraftUrl = (draftId: string,) => {
+
+
+
+
+  return `/api/drafts/${draftId}`
+}
+
+export const updateDraft = async (draftId: string,
+    draftUpdate: DraftUpdate, options?: Parameters<typeof customFetch>[1]): Promise<Draft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Draft>(getUpdateDraftUrl(draftId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(draftUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateDraftMutationKey = () => ['updateDraft'] as const;
+
+export const getUpdateDraftMutationOptions = <TError = ErrorType<DraftConflict>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDraft>>, TError,UpdateDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateDraft>>, TError,UpdateDraftMutationVariables, TContext> => {
+
+const mutationKey = getUpdateDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateDraft>>, UpdateDraftMutationVariables> = (props) => {
+          const {draftId,data} = props ?? {};
+
+          return  updateDraft(draftId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateDraftMutationResult = NonNullable<Awaited<ReturnType<typeof updateDraft>>>
+    export type UpdateDraftMutationBody = BodyType<DraftUpdate>
+    export type UpdateDraftMutationError = ErrorType<DraftConflict>
+    export type UpdateDraftMutationVariables = {draftId: string;data: BodyType<DraftUpdate>}
+
+    export const useUpdateDraft = <TError = ErrorType<DraftConflict>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDraft>>, TError,UpdateDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateDraft>>,
+        TError,
+        UpdateDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateDraftMutationOptions(options));
+    }
+
+export const getUpdateBriefItemUrl = (briefItemId: string,) => {
+
+
+
+
+  return `/api/brief-items/${briefItemId}`
+}
+
+export const updateBriefItem = async (briefItemId: string,
+    briefItemUpdate: BriefItemUpdate, options?: Parameters<typeof customFetch>[1]): Promise<DraftDetail> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<DraftDetail>(getUpdateBriefItemUrl(briefItemId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(briefItemUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateBriefItemMutationKey = () => ['updateBriefItem'] as const;
+
+export const getUpdateBriefItemMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBriefItem>>, TError,UpdateBriefItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateBriefItem>>, TError,UpdateBriefItemMutationVariables, TContext> => {
+
+const mutationKey = getUpdateBriefItemMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateBriefItem>>, UpdateBriefItemMutationVariables> = (props) => {
+          const {briefItemId,data} = props ?? {};
+
+          return  updateBriefItem(briefItemId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateBriefItemMutationResult = NonNullable<Awaited<ReturnType<typeof updateBriefItem>>>
+    export type UpdateBriefItemMutationBody = BodyType<BriefItemUpdate>
+    export type UpdateBriefItemMutationError = ErrorType<unknown>
+    export type UpdateBriefItemMutationVariables = {briefItemId: string;data: BodyType<BriefItemUpdate>}
+
+    export const useUpdateBriefItem = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateBriefItem>>, TError,UpdateBriefItemMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateBriefItem>>,
+        TError,
+        UpdateBriefItemMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateBriefItemMutationOptions(options));
+    }
+
+export const getGetDraftRevisionsUrl = (draftId: string,) => {
+
+
+
+
+  return `/api/drafts/${draftId}/revisions`
+}
+
+export const getDraftRevisions = async (draftId: string, options?: Parameters<typeof customFetch>[1]): Promise<GetDraftRevisions200> => {
+
+  return customFetch<GetDraftRevisions200>(getGetDraftRevisionsUrl(draftId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDraftRevisionsQueryKey = (draftId: string,) => {
+    return [
+    `/api/drafts/${draftId}/revisions`
+    ] as const;
+    }
+
+
+export const getGetDraftRevisionsQueryOptions = <TData = Awaited<ReturnType<typeof getDraftRevisions>>, TError = ErrorType<unknown>>(draftId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDraftRevisions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDraftRevisionsQueryKey(draftId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDraftRevisions>>> = ({ signal }) => getDraftRevisions(draftId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: draftId !== null && draftId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDraftRevisions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDraftRevisionsQueryResult = NonNullable<Awaited<ReturnType<typeof getDraftRevisions>>>
+export type GetDraftRevisionsQueryError = ErrorType<unknown>
+
+
+
+export function useGetDraftRevisions<TData = Awaited<ReturnType<typeof getDraftRevisions>>, TError = ErrorType<unknown>>(
+ draftId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDraftRevisions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDraftRevisionsQueryOptions(draftId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getRetrySourceUrl = (sourceId: string,) => {
 

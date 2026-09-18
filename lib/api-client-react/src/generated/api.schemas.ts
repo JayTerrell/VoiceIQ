@@ -293,9 +293,34 @@ export interface Angle {
   updatedAt: string;
 }
 
+export type DraftStatus = typeof DraftStatus[keyof typeof DraftStatus];
+
+
+export const DraftStatus = {
+  in_progress: 'in_progress',
+  ready: 'ready',
+  published: 'published',
+  abandoned: 'abandoned',
+} as const;
+
+export interface Draft {
+  id: string;
+  angleId: string;
+  title: string;
+  body: string;
+  wordCount: number;
+  completeness: number;
+  status: DraftStatus;
+  /** @nullable */
+  lastOpenedAt?: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CatalogResponse {
   tab: CatalogTab;
-  items: (CaptureRecord | Angle)[];
+  items: (CaptureRecord | Angle | Draft)[];
   counts: CatalogResponseCounts;
   totalCount: number;
   /** @nullable */
@@ -388,6 +413,55 @@ export interface CreateSourceInput {
   byteSize?: number;
 }
 
+export type BriefItemKind = typeof BriefItemKind[keyof typeof BriefItemKind];
+
+
+export const BriefItemKind = {
+  angle: 'angle',
+  open_question: 'open_question',
+  proof: 'proof',
+  closing: 'closing',
+} as const;
+
+export interface BriefItem {
+  id: string;
+  draftId: string;
+  kind: BriefItemKind;
+  label: string;
+  body: string;
+  /** @nullable */
+  evidenceId: string | null;
+  resolved: boolean;
+  position: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BriefItemUpdate {
+  resolved: boolean;
+}
+
+export interface DraftUpdate {
+  baseVersion: number;
+  /** @maxLength 180 */
+  title: string;
+  /** @maxLength 200000 */
+  body: string;
+}
+
+export interface DraftConflict {
+  error: string;
+  currentVersion: number;
+}
+
+export interface Revision {
+  id: string;
+  draftId: string;
+  body: string;
+  version: number;
+  createdAt: string;
+}
+
 export type JobKind = typeof JobKind[keyof typeof JobKind];
 
 
@@ -395,6 +469,7 @@ export const JobKind = {
   extract_source: 'extract_source',
   extract_capture: 'extract_capture',
   find_angles: 'find_angles',
+  build_brief: 'build_brief',
 } as const;
 
 export type JobStatus = typeof JobStatus[keyof typeof JobStatus];
@@ -414,12 +489,34 @@ export interface Job {
   sourceId?: string | null;
   /** @nullable */
   captureId?: string | null;
+  /** @nullable */
+  draftId?: string | null;
   generationId?: string;
   status: JobStatus;
   attempts: number;
   /** @nullable */
   error?: string | null;
   createdAt: string;
+}
+
+export interface AngleSummary {
+  id: string;
+  title: string;
+  premise: string;
+  rationale: string;
+  captureId: string;
+}
+
+export type DraftDetail = Draft & ({
+  items: BriefItem[];
+  latestJob: Job | null;
+  revisionCount: number;
+  angle: AngleSummary | null;
+});
+
+export interface CreateDraftResult {
+  draftId: string;
+  job: Job;
 }
 
 export interface AngleGenerationResult {
@@ -492,5 +589,9 @@ export type UpdateCapture409 = {
 
 export type CreateCaptureAngles409 = {
   error: string;
+};
+
+export type GetDraftRevisions200 = {
+  revisions: Revision[];
 };
 

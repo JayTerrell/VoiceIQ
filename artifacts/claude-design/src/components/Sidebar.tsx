@@ -17,7 +17,8 @@ export function Sidebar({ navStats, displayName, onSignOut }: SidebarProps) {
   const nav = [
     { label: "Home", key: "", path: "/", count: "" },
     { label: "Capture", key: "capture", path: "/capture", count: "" },
-    { label: "Catalog", key: "catalog", path: "/catalog", count: String(navStats.catalogCount) },
+     { label: "Catalog", key: "catalog", path: "/catalog", count: String(navStats.catalogCount) },
+     { label: "Drafts", key: "drafts", path: "/catalog?tab=drafts", count: "" },
     { label: "Angles", key: "angles", path: "/angles", count: "" },
     { label: "The plan", key: "plan", path: "/plan", count: String(navStats.planCount) },
     { label: "Background", key: "background", path: "/background", count: String(navStats.backgroundCount) }
@@ -38,9 +39,11 @@ export function Sidebar({ navStats, displayName, onSignOut }: SidebarProps) {
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
         {nav.map(n => {
-           const isActive = pathname === n.path;
-          return (
-            <Link key={n.key} href={n.path} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', width: '100%', textAlign: 'left', padding: '8px 12px 8px 14px', border: '0', borderLeft: `2px solid ${isActive ? '#0088b0' : 'transparent'}`, borderRadius: '0 6px 6px 0', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '17px', fontWeight: isActive ? 600 : 400, background: isActive ? '#eae9e7' : 'transparent', color: isActive ? 'var(--color-text)' : 'var(--color-neutral-800)', textDecoration: 'none' }}>
+           const isActive = pathname === n.path && !(n.key === "catalog" && location.includes("tab=drafts"));
+           const queryActive = n.key === "drafts" && location.includes("tab=drafts");
+           const active = isActive || queryActive;
+           return (
+             <Link key={n.key} href={n.path} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', width: '100%', textAlign: 'left', padding: '8px 12px 8px 14px', border: '0', borderLeft: `2px solid ${active ? '#0088b0' : 'transparent'}`, borderRadius: '0 6px 6px 0', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '17px', fontWeight: active ? 600 : 400, background: active ? '#eae9e7' : 'transparent', color: active ? 'var(--color-text)' : 'var(--color-neutral-800)', textDecoration: 'none' }}>
               <span>{n.label}</span>
               {n.count && <span style={{ fontSize: '13px', fontWeight: 400, color: 'var(--color-neutral-600)' }}>{n.count}</span>}
             </Link>

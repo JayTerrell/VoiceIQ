@@ -282,6 +282,102 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Angle" }
+  /angles/{angleId}/draft:
+    post:
+      operationId: createDraft
+      tags: [captures]
+      summary: Create or resume an evidence-backed draft
+      parameters:
+        - name: angleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "202":
+          description: Brief generation queued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreateDraftResult" }
+  /drafts/{draftId}:
+    get:
+      operationId: getDraft
+      tags: [captures]
+      parameters:
+        - name: draftId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Draft detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DraftDetail" }
+    put:
+      operationId: updateDraft
+      tags: [captures]
+      parameters:
+        - name: draftId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DraftUpdate" }
+      responses:
+        "200":
+          description: Updated draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Draft" }
+        "409":
+          description: Stale draft version
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DraftConflict" }
+  /brief-items/{briefItemId}:
+    patch:
+      operationId: updateBriefItem
+      tags: [captures]
+      parameters:
+        - name: briefItemId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BriefItemUpdate" }
+      responses:
+        "200":
+          description: Updated brief item
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DraftDetail" }
+  /drafts/{draftId}/revisions:
+    get:
+      operationId: getDraftRevisions
+      tags: [captures]
+      parameters:
+        - name: draftId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Draft revisions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revisions]
+                properties:
+                  revisions:
+                    type: array
+                    items: { $ref: "#/components/schemas/Revision" }
   /sources/{sourceId}/retry:
     post:
       operationId: retrySource
@@ -510,6 +606,7 @@ components:
             oneOf:
               - { $ref: "#/components/schemas/CaptureRecord" }
               - { $ref: "#/components/schemas/Angle" }
+              - { $ref: "#/components/schemas/Draft" }
         counts:
           type: object
           required: [thoughts, stories, angles, drafts]
@@ -618,14 +715,104 @@ components:
         storageKey: { type: string }
         mimeType: { type: string }
         byteSize: { type: integer, minimum: 1, maximum: 10485760 }
+    BriefItem:
+      type: object
+      required: [id, draftId, kind, label, body, evidenceId, resolved, position, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        draftId: { type: string, format: uuid }
+        kind: { type: string, enum: [angle, open_question, proof, closing] }
+        label: { type: string }
+        body: { type: string }
+        evidenceId: { type: ["string", "null"], format: uuid }
+        resolved: { type: boolean }
+        position: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    BriefItemUpdate:
+      type: object
+      required: [resolved]
+      properties:
+        resolved: { type: boolean }
+    Draft:
+      type: object
+      required: [id, angleId, title, body, wordCount, completeness, status, version, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        angleId: { type: string, format: uuid }
+        title: { type: string }
+        body: { type: string }
+        wordCount: { type: integer }
+        completeness: { type: number }
+        status: { type: string, enum: [in_progress, ready, published, abandoned] }
+        lastOpenedAt: { type: ["string", "null"], format: date-time }
+        version: { type: integer }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    DraftUpdate:
+      type: object
+      required: [baseVersion, title, body]
+      properties:
+        baseVersion: { type: integer }
+        title: { type: string, maxLength: 180 }
+        body: { type: string, maxLength: 200000 }
+    DraftConflict:
+      type: object
+      required: [error, currentVersion]
+      properties:
+        error: { type: string }
+        currentVersion: { type: integer }
+    Revision:
+      type: object
+      required: [id, draftId, body, version, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        draftId: { type: string, format: uuid }
+        body: { type: string }
+        version: { type: integer }
+        createdAt: { type: string, format: date-time }
+    DraftDetail:
+      allOf:
+        - $ref: "#/components/schemas/Draft"
+        - type: object
+          required: [items, latestJob, revisionCount, angle]
+          properties:
+            items:
+              type: array
+              items: { $ref: "#/components/schemas/BriefItem" }
+            latestJob:
+              oneOf:
+                - { $ref: "#/components/schemas/Job" }
+                - { type: "null" }
+            revisionCount: { type: integer }
+            angle:
+              oneOf:
+                - { $ref: "#/components/schemas/AngleSummary" }
+                - { type: "null" }
+    AngleSummary:
+      type: object
+      required: [id, title, premise, rationale, captureId]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        premise: { type: string }
+        rationale: { type: string }
+        captureId: { type: string, format: uuid }
+    CreateDraftResult:
+      type: object
+      required: [draftId, job]
+      properties:
+        draftId: { type: string, format: uuid }
+        job: { $ref: "#/components/schemas/Job" }
     Job:
       type: object
       required: [id, status, attempts, createdAt]
       properties:
         id: { type: string, format: uuid }
-        kind: { type: string, enum: [extract_source, extract_capture, find_angles] }
+        kind: { type: string, enum: [extract_source, extract_capture, find_angles, build_brief] }
         sourceId: { type: ["string", "null"], format: uuid }
         captureId: { type: ["string", "null"], format: uuid }
+        draftId: { type: ["string", "null"], format: uuid }
         generationId: { type: string, format: uuid }
         status:
           type: string

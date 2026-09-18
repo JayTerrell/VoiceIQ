@@ -13,4 +13,5 @@ export const JobKind = {
   extract_source: 'extract_source',
   extract_capture: 'extract_capture',
   find_angles: 'find_angles',
+  build_brief: 'build_brief',
 } as const;

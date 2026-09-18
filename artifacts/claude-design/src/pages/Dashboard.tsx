@@ -2,20 +2,19 @@ import { Link, useLocation } from "wouter";
 import { useWorkspace } from "@/lib/workspace";
 import { THEMES } from "@/lib/dummy";
 import { useGetCatalog } from "@workspace/api-client-react";
-import type { Angle } from "@workspace/api-client-react/schemas";
+import type { Angle, Draft } from "@workspace/api-client-react/schemas";
 
 export default function Dashboard({ displayName = "Writer" }: { displayName?: string }) {
   const [_, setLocation] = useLocation();
   const { data } = useWorkspace();
 
   const angleCatalog = useGetCatalog({ tab: "angles", limit: 3 });
+  const draftCatalog = useGetCatalog({ tab: "drafts", limit: 3 });
   const readyAngles = angleCatalog.data?.items
     .filter((item): item is Angle => "premise" in item && item.status === "shortlisted")
     .slice(0, 3) ?? [];
 
-  const activeDraftCapture = data.selectedCaptureId ? data.captures?.find(c => c.id === data.selectedCaptureId) : null;
-  const draftTitle = data.selectedAngle || activeDraftCapture?.title || "Untitled Draft";
-  const draftWordCount = (data.draft || "").split(/\s+/).filter(Boolean).length;
+  const unfinishedDraft = draftCatalog.data?.items.find((item): item is Draft => "completeness" in item && (item.status === "in_progress" || item.status === "ready"));
   
   const published = data.published || [];
 
@@ -28,20 +27,20 @@ export default function Dashboard({ displayName = "Writer" }: { displayName?: st
       <div style={{ borderBottom: '3px solid var(--color-text)', marginBottom: '4px' }}></div>
       <div style={{ borderBottom: '1px solid var(--color-text)', marginBottom: '48px' }}></div>
 
-      {data.draft && data.draft.trim().length > 0 && (
+      {draftCatalog.isLoading ? <p data-testid="status-home-drafts-loading" style={{ marginBottom: 48 }}>Checking unfinished drafts…</p> : draftCatalog.error ? <p role="alert" style={{ color: "#a33a32", marginBottom: 48 }}>We couldn’t load your drafts right now.</p> : unfinishedDraft && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '28px', alignItems: 'flex-end', justifyContent: 'space-between', padding: '30px 32px', border: '1px solid var(--color-neutral-300)', borderRadius: '12px', background: '#fdfdfc', boxShadow: '0 1px 3px rgba(32,30,29,0.04)', marginBottom: '56px' }}>
           <div style={{ flex: '1 1 320px', minWidth: '260px' }}>
             <p style={{ margin: '0 0 10px', fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--color-accent-700)' }}>Unfinished</p>
-            <h2 style={{ margin: '0 0 4px', fontFamily: 'var(--font-heading)', fontWeight: '600', fontSize: '32px', lineHeight: '1.1', letterSpacing: '-0.025em' }}>{draftTitle}</h2>
-            <p style={{ margin: '0 0 16px', fontSize: '16px', color: 'var(--color-neutral-700)' }}>{draftWordCount} words · unsaved changes</p>
+            <h2 style={{ margin: '0 0 4px', fontFamily: 'var(--font-heading)', fontWeight: '600', fontSize: '32px', lineHeight: '1.1', letterSpacing: '-0.025em' }}>{unfinishedDraft.title}</h2>
+            <p style={{ margin: '0 0 16px', fontSize: '16px', color: 'var(--color-neutral-700)' }}>{unfinishedDraft.wordCount} words · {Math.round(unfinishedDraft.completeness * 100)}% complete · {unfinishedDraft.status === "ready" ? "ready to review" : "in progress"}</p>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', maxWidth: '300px' }}>
               <div style={{ flex: 1, height: '3px', background: 'var(--color-neutral-300)' }}>
-                <div style={{ width: `${Math.min(90, (draftWordCount / 500) * 100)}%`, height: '100%', background: '#0088b0' }}></div>
+                <div style={{ width: `${Math.round(unfinishedDraft.completeness * 100)}%`, height: '100%', background: '#0088b0' }}></div>
               </div>
-              <span style={{ fontSize: '14px', color: 'var(--color-neutral-600)' }}>{Math.min(90, Math.round((draftWordCount / 500) * 100))}%</span>
+              <span style={{ fontSize: '14px', color: 'var(--color-neutral-600)' }}>{Math.round(unfinishedDraft.completeness * 100)}%</span>
             </div>
           </div>
-          <Link href="/write" className="btn btn-primary" style={{ borderRadius: '8px', fontSize: '17px', padding: '12px 26px' }}>Continue writing</Link>
+          <Link href={`/write?draftId=${encodeURIComponent(unfinishedDraft.id)}`} className="btn btn-primary" style={{ borderRadius: '8px', fontSize: '17px', padding: '12px 26px' }}>Continue writing</Link>
         </div>
       )}
 
