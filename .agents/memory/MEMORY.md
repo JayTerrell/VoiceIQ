@@ -2,3 +2,4 @@
 - [Trustworthy Catalog](trustworthy-catalog.md) — Catalog shows only persisted domain records; future AI tabs stay honestly empty until their entities exist.
 - [Local evidence retrieval](local-evidence-retrieval.md) — use deterministic TF-IDF/cosine while managed OpenAI embeddings remain unavailable; never imply vector embeddings exist.
 - [Draft progress semantics](draft-progress-semantics.md) — completeness is server-derived; save versions and 30-second revision snapshots are intentionally separate.
+- [Plan regeneration semantics](plan-regeneration-semantics.md) — candidate ordering is server-owned; reshuffles preserve active continuity and immutable superseded history.

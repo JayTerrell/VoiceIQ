@@ -446,8 +446,141 @@ paths:
           content:
             "*/*":
               schema: { type: string, format: binary }
+  /plan:
+    get:
+      operationId: getPlan
+      tags: [voice-iq]
+      responses:
+        "200":
+          description: Current plan and slots
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlanResponse" }
+    post:
+      operationId: createPlan
+      tags: [voice-iq]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PlanInput" }
+      responses:
+        "202":
+          description: Plan generation queued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlanJobResponse" }
+  /plan-slots/{slotId}/draft:
+    post:
+      operationId: createPlanSlotDraft
+      tags: [voice-iq]
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "202":
+          description: Draft queued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreateDraftResult" }
+        "409":
+          description: Slot requires an angle or capture
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PlanSlotConflict" }
+  /home:
+    get:
+      operationId: getHome
+      tags: [voice-iq]
+      responses:
+        "200":
+          description: Home summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HomeResponse" }
 components:
   schemas:
+    PlanInput:
+      type: object
+      required: [goal]
+      properties:
+        goal: { type: string, enum: [known_for_one_thing, engagement, attract_clients] }
+    Plan:
+      type: object
+      required: [id, userId, goal, startsOn, weeks, status]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        goal: { type: string, enum: [known_for_one_thing, engagement, attract_clients] }
+        startsOn: { type: string, format: date }
+        weeks: { type: integer, enum: [2] }
+        status: { type: string, enum: [pending, active, superseded, failed] }
+    PlanSlot:
+      type: object
+      required: [id, userId, planId, scheduledOn, weekIndex, weekTheme, format, status]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        planId: { type: string, format: uuid }
+        scheduledOn: { type: string, format: date }
+        weekIndex: { type: integer }
+        weekTheme: { type: string }
+        format: { type: string, enum: [story_post, short_thought, series_part] }
+        angleId: { type: ["string", "null"], format: uuid }
+        captureId: { type: ["string", "null"], format: uuid }
+        seriesId: { type: ["string", "null"], format: uuid }
+        partId: { type: ["string", "null"], format: uuid }
+        partIndex: { type: ["integer", "null"] }
+        draftId: { type: ["string", "null"], format: uuid }
+        carriedFromSlotId: { type: ["string", "null"], format: uuid }
+        contentTitle: { type: ["string", "null"] }
+        contentSummary: { type: ["string", "null"] }
+        status: { type: string, enum: [planned, drafting, published, skipped] }
+    PlanResponse:
+      type: object
+      required: [plan, slots, job]
+      properties:
+        plan: { oneOf: [{ $ref: "#/components/schemas/Plan" }, { type: "null" }] }
+        pendingPlan: { oneOf: [{ $ref: "#/components/schemas/Plan" }, { type: "null" }] }
+        slots: { type: array, items: { $ref: "#/components/schemas/PlanSlot" } }
+        job: { oneOf: [{ $ref: "#/components/schemas/Job" }, { type: "null" }] }
+    PlanJobResponse:
+      type: object
+      required: [plan, job]
+      properties:
+        plan: { $ref: "#/components/schemas/Plan" }
+        job: { $ref: "#/components/schemas/Job" }
+    PlanSlotConflict:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string, enum: [needs_angle, needs_capture] }
+        captureId: { type: ["string", "null"], format: uuid }
+    HomeResponse:
+      type: object
+      required: [greeting, nextSlots, weeklyPublicationProgress, weeklyPublicationTarget, catalogCount, anglesFound, anglesUsed, currentDraft, shortlistedAngles, weekThemes]
+      properties:
+        greeting: { type: string }
+        plan: { oneOf: [{ $ref: "#/components/schemas/Plan" }, { type: "null" }] }
+        nextSlots: { type: array, items: { $ref: "#/components/schemas/PlanSlot" } }
+        weeklyPublicationProgress: { type: integer }
+        weeklyPublicationTarget: { type: integer }
+        catalogCount: { type: integer }
+        anglesFound: { type: integer }
+        anglesUsed: { type: integer }
+        currentDraft: { oneOf: [{ $ref: "#/components/schemas/DraftSummary" }, { type: "null" }] }
+        shortlistedAngles: { type: array, items: { $ref: "#/components/schemas/AngleSummary" } }
+        weekThemes: { type: array, items: { type: string } }
+    DraftSummary:
+      type: object
+      required: [id, title, status, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        status: { type: string, enum: [in_progress, ready] }
+        updatedAt: { type: string, format: date-time }
     HealthStatus:
       type: object
       properties:
@@ -809,10 +942,11 @@ components:
       required: [id, status, attempts, createdAt]
       properties:
         id: { type: string, format: uuid }
-        kind: { type: string, enum: [extract_source, extract_capture, find_angles, build_brief] }
+        kind: { type: string, enum: [extract_source, extract_capture, find_angles, build_brief, generate_plan] }
         sourceId: { type: ["string", "null"], format: uuid }
         captureId: { type: ["string", "null"], format: uuid }
         draftId: { type: ["string", "null"], format: uuid }
+        planId: { type: ["string", "null"], format: uuid }
         generationId: { type: string, format: uuid }
         status:
           type: string

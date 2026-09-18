@@ -5,6 +5,205 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type PlanInputGoal = typeof PlanInputGoal[keyof typeof PlanInputGoal];
+
+
+export const PlanInputGoal = {
+  known_for_one_thing: 'known_for_one_thing',
+  engagement: 'engagement',
+  attract_clients: 'attract_clients',
+} as const;
+
+export interface PlanInput {
+  goal: PlanInputGoal;
+}
+
+export type PlanGoal = typeof PlanGoal[keyof typeof PlanGoal];
+
+
+export const PlanGoal = {
+  known_for_one_thing: 'known_for_one_thing',
+  engagement: 'engagement',
+  attract_clients: 'attract_clients',
+} as const;
+
+export type PlanWeeks = typeof PlanWeeks[keyof typeof PlanWeeks];
+
+
+export const PlanWeeks = {
+  NUMBER_2: 2,
+} as const;
+
+export type PlanStatus = typeof PlanStatus[keyof typeof PlanStatus];
+
+
+export const PlanStatus = {
+  pending: 'pending',
+  active: 'active',
+  superseded: 'superseded',
+  failed: 'failed',
+} as const;
+
+export interface Plan {
+  id: string;
+  userId: string;
+  goal: PlanGoal;
+  startsOn: string;
+  weeks: PlanWeeks;
+  status: PlanStatus;
+}
+
+export type PlanSlotFormat = typeof PlanSlotFormat[keyof typeof PlanSlotFormat];
+
+
+export const PlanSlotFormat = {
+  story_post: 'story_post',
+  short_thought: 'short_thought',
+  series_part: 'series_part',
+} as const;
+
+export type PlanSlotStatus = typeof PlanSlotStatus[keyof typeof PlanSlotStatus];
+
+
+export const PlanSlotStatus = {
+  planned: 'planned',
+  drafting: 'drafting',
+  published: 'published',
+  skipped: 'skipped',
+} as const;
+
+export interface PlanSlot {
+  id: string;
+  userId: string;
+  planId: string;
+  scheduledOn: string;
+  weekIndex: number;
+  weekTheme: string;
+  format: PlanSlotFormat;
+  /** @nullable */
+  angleId?: string | null;
+  /** @nullable */
+  captureId?: string | null;
+  /** @nullable */
+  seriesId?: string | null;
+  /** @nullable */
+  partId?: string | null;
+  /** @nullable */
+  partIndex?: number | null;
+  /** @nullable */
+  draftId?: string | null;
+  /** @nullable */
+  carriedFromSlotId?: string | null;
+  /** @nullable */
+  contentTitle?: string | null;
+  /** @nullable */
+  contentSummary?: string | null;
+  status: PlanSlotStatus;
+}
+
+export type JobKind = typeof JobKind[keyof typeof JobKind];
+
+
+export const JobKind = {
+  extract_source: 'extract_source',
+  extract_capture: 'extract_capture',
+  find_angles: 'find_angles',
+  build_brief: 'build_brief',
+  generate_plan: 'generate_plan',
+} as const;
+
+export type JobStatus = typeof JobStatus[keyof typeof JobStatus];
+
+
+export const JobStatus = {
+  queued: 'queued',
+  running: 'running',
+  succeeded: 'succeeded',
+  failed: 'failed',
+} as const;
+
+export interface Job {
+  id: string;
+  kind?: JobKind;
+  /** @nullable */
+  sourceId?: string | null;
+  /** @nullable */
+  captureId?: string | null;
+  /** @nullable */
+  draftId?: string | null;
+  /** @nullable */
+  planId?: string | null;
+  generationId?: string;
+  status: JobStatus;
+  attempts: number;
+  /** @nullable */
+  error?: string | null;
+  createdAt: string;
+}
+
+export interface PlanResponse {
+  plan: Plan | null;
+  pendingPlan?: Plan | null;
+  slots: PlanSlot[];
+  job: Job | null;
+}
+
+export interface PlanJobResponse {
+  plan: Plan;
+  job: Job;
+}
+
+export type PlanSlotConflictError = typeof PlanSlotConflictError[keyof typeof PlanSlotConflictError];
+
+
+export const PlanSlotConflictError = {
+  needs_angle: 'needs_angle',
+  needs_capture: 'needs_capture',
+} as const;
+
+export interface PlanSlotConflict {
+  error: PlanSlotConflictError;
+  /** @nullable */
+  captureId?: string | null;
+}
+
+export type DraftSummaryStatus = typeof DraftSummaryStatus[keyof typeof DraftSummaryStatus];
+
+
+export const DraftSummaryStatus = {
+  in_progress: 'in_progress',
+  ready: 'ready',
+} as const;
+
+export interface DraftSummary {
+  id: string;
+  title: string;
+  status: DraftSummaryStatus;
+  updatedAt: string;
+}
+
+export interface AngleSummary {
+  id: string;
+  title: string;
+  premise: string;
+  rationale: string;
+  captureId: string;
+}
+
+export interface HomeResponse {
+  greeting: string;
+  plan?: Plan | null;
+  nextSlots: PlanSlot[];
+  weeklyPublicationProgress: number;
+  weeklyPublicationTarget: number;
+  catalogCount: number;
+  anglesFound: number;
+  anglesUsed: number;
+  currentDraft: DraftSummary | null;
+  shortlistedAngles: AngleSummary[];
+  weekThemes: string[];
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -460,51 +659,6 @@ export interface Revision {
   body: string;
   version: number;
   createdAt: string;
-}
-
-export type JobKind = typeof JobKind[keyof typeof JobKind];
-
-
-export const JobKind = {
-  extract_source: 'extract_source',
-  extract_capture: 'extract_capture',
-  find_angles: 'find_angles',
-  build_brief: 'build_brief',
-} as const;
-
-export type JobStatus = typeof JobStatus[keyof typeof JobStatus];
-
-
-export const JobStatus = {
-  queued: 'queued',
-  running: 'running',
-  succeeded: 'succeeded',
-  failed: 'failed',
-} as const;
-
-export interface Job {
-  id: string;
-  kind?: JobKind;
-  /** @nullable */
-  sourceId?: string | null;
-  /** @nullable */
-  captureId?: string | null;
-  /** @nullable */
-  draftId?: string | null;
-  generationId?: string;
-  status: JobStatus;
-  attempts: number;
-  /** @nullable */
-  error?: string | null;
-  createdAt: string;
-}
-
-export interface AngleSummary {
-  id: string;
-  title: string;
-  premise: string;
-  rationale: string;
-  captureId: string;
 }
 
 export type DraftDetail = Draft & ({

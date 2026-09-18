@@ -5,6 +5,8 @@ interface SidebarProps {
     catalogCount: number;
     planCount: number;
     backgroundCount: number;
+    weeklyProgress: number;
+    weeklyTarget: number;
   };
   displayName: string;
   onSignOut: () => void;
@@ -30,7 +32,7 @@ export function Sidebar({ navStats, displayName, onSignOut }: SidebarProps) {
         <Link href="/" style={{ background: 'none', border: '0', padding: '0', cursor: 'pointer', fontFamily: 'var(--font-heading)', fontWeight: '700', fontSize: '27px', letterSpacing: '-0.03em', color: 'var(--color-text)', display: 'block' }}>
           Voice IQ
         </Link>
-        <p style={{ margin: '6px 0 0', fontSize: '11px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--color-neutral-600)' }}>Tuesday, September 9</p>
+         <p style={{ margin: '6px 0 0', fontSize: '11px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--color-neutral-600)' }}>{new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}</p>
       </div>
 
       <Link href="/capture" style={{ width: '100%', padding: '12px 16px', border: '1px solid #00647f', borderRadius: '8px', background: 'linear-gradient(180deg, #1aa3c9 0%, #0088b0 48%, #00779b 100%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.30), inset 0 -1px 0 rgba(0,0,0,0.10), 0 1px 2px rgba(10,48,62,0.22)', textShadow: '0 1px 0 rgba(0,0,0,0.14)', color: '#fff', fontFamily: 'var(--font-body)', fontSize: '16px', fontWeight: '600', cursor: 'pointer', textAlign: 'center', transition: 'filter 140ms ease', textDecoration: 'none', display: 'block' }}>
@@ -56,10 +58,10 @@ export function Sidebar({ navStats, displayName, onSignOut }: SidebarProps) {
       <div>
         <p style={{ margin: '0 0 6px', fontSize: '11px', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--color-neutral-600)' }}>This week</p>
         <p style={{ margin: '0 0 8px', fontFamily: 'var(--font-heading)', fontSize: '30px', lineHeight: '1', letterSpacing: '-0.03em' }}>
-          2<span style={{ fontSize: '16px', color: 'var(--color-neutral-700)' }}> / 3 posts</span>
+           {navStats.weeklyProgress}<span style={{ fontSize: '16px', color: 'var(--color-neutral-700)' }}> / {navStats.weeklyTarget} posts</span>
         </p>
         <div style={{ height: '3px', background: 'var(--color-neutral-300)', overflow: 'hidden' }}>
-          <div style={{ width: '66%', height: '100%', background: '#0088b0' }}></div>
+           <div style={{ width: `${navStats.weeklyTarget ? Math.min(100, (navStats.weeklyProgress / navStats.weeklyTarget) * 100) : 0}%`, height: '100%', background: '#0088b0' }}></div>
         </div>
       </div>
 

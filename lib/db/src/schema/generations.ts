@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { usersTable } from "./users";
 import { sourcesTable } from "./sources";
@@ -32,6 +32,7 @@ export const jobsTable = pgTable("voice_iq_jobs", {
   sourceId: uuid("source_id").references(() => sourcesTable.id, { onDelete: "cascade" }),
   captureId: uuid("capture_id").references(() => capturesTable.id, { onDelete: "cascade" }),
   draftId: uuid("draft_id").references(() => draftsTable.id, { onDelete: "cascade" }),
+  planId: uuid("plan_id"),
   generationId: uuid("generation_id").notNull().references(() => generationsTable.id, { onDelete: "cascade" }),
   status: jobStatusEnum("status").notNull().default("queued"),
   attempts: integer("attempts").notNull().default(0),
@@ -56,4 +57,9 @@ export const jobsTable = pgTable("voice_iq_jobs", {
   uniqueIndex("voice_iq_jobs_one_active_per_draft_kind")
     .on(table.draftId, table.kind)
     .where(sql`${table.draftId} is not null and ${table.status} in ('queued', 'running')`),
+  uniqueIndex("voice_iq_jobs_one_active_per_plan_kind")
+    .on(table.planId, table.kind)
+    .where(sql`${table.planId} is not null and ${table.status} in ('queued', 'running')`),
+  check("voice_iq_jobs_exactly_one_parent", sql`num_nonnulls(${table.sourceId}, ${table.captureId}, ${table.draftId}, ${table.planId}) = 1`),
+  check("voice_iq_jobs_plan_kind_guard", sql`(${table.kind} <> 'generate_plan' or (${table.planId} is not null and ${table.sourceId} is null and ${table.captureId} is null and ${table.draftId} is null))`),
 ]);

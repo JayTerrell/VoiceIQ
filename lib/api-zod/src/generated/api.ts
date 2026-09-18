@@ -241,10 +241,11 @@ export const CreateSourceResponse = zod.object({
 }),
   "job": zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
   "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -454,10 +455,11 @@ export const CreateCaptureAnglesParams = zod.object({
 export const CreateCaptureAnglesResponse = zod.object({
   "job": zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
   "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -529,10 +531,11 @@ export const GetCaptureAnglesStatusResponse = zod.object({
 })),
   "latestJob": zod.union([zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
   "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -591,10 +594,11 @@ export const CreateDraftResponse = zod.object({
   "draftId": zod.string().uuid(),
   "job": zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
   "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -635,10 +639,11 @@ export const GetDraftResponse = zod.object({
 })),
   "latestJob": zod.union([zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
   "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -722,10 +727,11 @@ export const UpdateBriefItemResponse = zod.object({
 })),
   "latestJob": zod.union([zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
   "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -767,10 +773,11 @@ export const RetrySourceParams = zod.object({
 
 export const RetrySourceResponse = zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
   "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -788,10 +795,11 @@ export const GetJobParams = zod.object({
 
 export const GetJobResponse = zod.object({
   "id": zod.string().uuid(),
-  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief']).optional(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
   "sourceId": zod.string().uuid().nullish(),
   "captureId": zod.string().uuid().nullish(),
   "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
   "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
@@ -840,5 +848,159 @@ export const GetStorageObjectParams = zod.object({
 })
 
 export const GetStorageObjectResponse = zod.unknown()
+
+
+export const GetPlanResponse = zod.object({
+  "plan": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "goal": zod.enum(['known_for_one_thing', 'engagement', 'attract_clients']),
+  "startsOn": zod.coerce.date(),
+  "weeks": zod.literal(2),
+  "status": zod.enum(['pending', 'active', 'superseded', 'failed'])
+}),zod.null()]),
+  "pendingPlan": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "goal": zod.enum(['known_for_one_thing', 'engagement', 'attract_clients']),
+  "startsOn": zod.coerce.date(),
+  "weeks": zod.literal(2),
+  "status": zod.enum(['pending', 'active', 'superseded', 'failed'])
+}),zod.null()]).optional(),
+  "slots": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "planId": zod.string().uuid(),
+  "scheduledOn": zod.coerce.date(),
+  "weekIndex": zod.number().int(),
+  "weekTheme": zod.string(),
+  "format": zod.enum(['story_post', 'short_thought', 'series_part']),
+  "angleId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "seriesId": zod.string().uuid().nullish(),
+  "partId": zod.string().uuid().nullish(),
+  "partIndex": zod.number().int().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "carriedFromSlotId": zod.string().uuid().nullish(),
+  "contentTitle": zod.string().nullish(),
+  "contentSummary": zod.string().nullish(),
+  "status": zod.enum(['planned', 'drafting', 'published', 'skipped'])
+})),
+  "job": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
+export const CreatePlanBody = zod.object({
+  "goal": zod.enum(['known_for_one_thing', 'engagement', 'attract_clients'])
+})
+
+export const CreatePlanResponse = zod.object({
+  "plan": zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "goal": zod.enum(['known_for_one_thing', 'engagement', 'attract_clients']),
+  "startsOn": zod.coerce.date(),
+  "weeks": zod.literal(2),
+  "status": zod.enum(['pending', 'active', 'superseded', 'failed'])
+}),
+  "job": zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+export const CreatePlanSlotDraftParams = zod.object({
+  "slotId": zod.coerce.string().uuid()
+})
+
+export const CreatePlanSlotDraftResponse = zod.object({
+  "draftId": zod.string().uuid(),
+  "job": zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+export const GetHomeResponse = zod.object({
+  "greeting": zod.string(),
+  "plan": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "goal": zod.enum(['known_for_one_thing', 'engagement', 'attract_clients']),
+  "startsOn": zod.coerce.date(),
+  "weeks": zod.literal(2),
+  "status": zod.enum(['pending', 'active', 'superseded', 'failed'])
+}),zod.null()]).optional(),
+  "nextSlots": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "planId": zod.string().uuid(),
+  "scheduledOn": zod.coerce.date(),
+  "weekIndex": zod.number().int(),
+  "weekTheme": zod.string(),
+  "format": zod.enum(['story_post', 'short_thought', 'series_part']),
+  "angleId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "seriesId": zod.string().uuid().nullish(),
+  "partId": zod.string().uuid().nullish(),
+  "partIndex": zod.number().int().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "carriedFromSlotId": zod.string().uuid().nullish(),
+  "contentTitle": zod.string().nullish(),
+  "contentSummary": zod.string().nullish(),
+  "status": zod.enum(['planned', 'drafting', 'published', 'skipped'])
+})),
+  "weeklyPublicationProgress": zod.number().int(),
+  "weeklyPublicationTarget": zod.number().int(),
+  "catalogCount": zod.number().int(),
+  "anglesFound": zod.number().int(),
+  "anglesUsed": zod.number().int(),
+  "currentDraft": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "status": zod.enum(['in_progress', 'ready']),
+  "updatedAt": zod.coerce.date()
+}),zod.null()]),
+  "shortlistedAngles": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "rationale": zod.string(),
+  "captureId": zod.string().uuid()
+})),
+  "weekThemes": zod.array(zod.string())
+})
 
 
