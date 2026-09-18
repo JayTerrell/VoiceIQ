@@ -251,6 +251,164 @@ export const CreateSourceResponse = zod.object({
 
 
 /**
+ * @summary Create a thought or story capture
+ */
+export const createCaptureBodyTitleMax = 180;
+
+export const createCaptureBodyBodyMax = 100000;
+
+export const createCaptureBodyAudioKeyMax = 500;
+
+export const createCaptureBodyTranscriptMax = 100000;
+
+export const createCaptureBodyIdempotencyKeyMax = 180;
+
+
+
+export const CreateCaptureBody = zod.object({
+  "mode": zod.enum(['thought', 'story']),
+  "title": zod.string().max(createCaptureBodyTitleMax).optional(),
+  "body": zod.string().max(createCaptureBodyBodyMax),
+  "inputKind": zod.enum(['typed', 'voice', 'imported']).optional(),
+  "audioKey": zod.string().max(createCaptureBodyAudioKeyMax).nullish(),
+  "transcript": zod.string().max(createCaptureBodyTranscriptMax).nullish(),
+  "occurredOn": zod.coerce.date().nullish(),
+  "saveIntent": zod.enum(['save', 'later']).optional(),
+  "idempotencyKey": zod.string().max(createCaptureBodyIdempotencyKeyMax).optional()
+})
+
+export const CreateCaptureResponse = zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "mode": zod.enum(['thought', 'story']),
+  "title": zod.string(),
+  "body": zod.string(),
+  "bodyPreview": zod.string(),
+  "inputKind": zod.enum(['typed', 'voice', 'imported']),
+  "audioKey": zod.string().nullish(),
+  "transcript": zod.string().nullish(),
+  "occurredOn": zod.coerce.date().nullish(),
+  "status": zod.enum(['draft', 'incomplete', 'processing', 'angled', 'archived']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get the user's paged capture catalog
+ */
+export const getCatalogQueryCursorMax = 500;
+
+export const getCatalogQueryLimitDefault = 20;
+export const getCatalogQueryLimitMax = 50;
+
+
+
+export const GetCatalogQueryParams = zod.object({
+  "tab": zod.enum(['thoughts', 'stories', 'angles', 'drafts']).optional(),
+  "cursor": zod.coerce.string().max(getCatalogQueryCursorMax).optional(),
+  "limit": zod.coerce.number().int().min(1).max(getCatalogQueryLimitMax).default(getCatalogQueryLimitDefault)
+})
+
+export const GetCatalogResponse = zod.object({
+  "tab": zod.enum(['thoughts', 'stories', 'angles', 'drafts']),
+  "items": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "mode": zod.enum(['thought', 'story']),
+  "title": zod.string(),
+  "body": zod.string(),
+  "bodyPreview": zod.string(),
+  "inputKind": zod.enum(['typed', 'voice', 'imported']),
+  "audioKey": zod.string().nullish(),
+  "transcript": zod.string().nullish(),
+  "occurredOn": zod.coerce.date().nullish(),
+  "status": zod.enum(['draft', 'incomplete', 'processing', 'angled', 'archived']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "counts": zod.object({
+  "thoughts": zod.number().int(),
+  "stories": zod.number().int(),
+  "angles": zod.number().int(),
+  "drafts": zod.number().int()
+}),
+  "totalCount": zod.number().int(),
+  "nextCursor": zod.string().nullable(),
+  "hasMore": zod.boolean()
+})
+
+
+/**
+ * @summary Get one capture
+ */
+export const GetCaptureParams = zod.object({
+  "captureId": zod.coerce.string().uuid()
+})
+
+export const GetCaptureResponse = zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "mode": zod.enum(['thought', 'story']),
+  "title": zod.string(),
+  "body": zod.string(),
+  "bodyPreview": zod.string(),
+  "inputKind": zod.enum(['typed', 'voice', 'imported']),
+  "audioKey": zod.string().nullish(),
+  "transcript": zod.string().nullish(),
+  "occurredOn": zod.coerce.date().nullish(),
+  "status": zod.enum(['draft', 'incomplete', 'processing', 'angled', 'archived']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Autosave or update a capture
+ */
+export const UpdateCaptureParams = zod.object({
+  "captureId": zod.coerce.string().uuid()
+})
+
+export const updateCaptureBodyTitleMax = 180;
+
+export const updateCaptureBodyBodyMax = 100000;
+
+export const updateCaptureBodyAudioKeyMax = 500;
+
+export const updateCaptureBodyTranscriptMax = 100000;
+
+
+
+export const UpdateCaptureBody = zod.object({
+  "mode": zod.enum(['thought', 'story']).optional(),
+  "title": zod.string().max(updateCaptureBodyTitleMax).optional(),
+  "body": zod.string().max(updateCaptureBodyBodyMax).optional(),
+  "inputKind": zod.enum(['typed', 'voice', 'imported']).optional(),
+  "audioKey": zod.string().max(updateCaptureBodyAudioKeyMax).nullish(),
+  "transcript": zod.string().max(updateCaptureBodyTranscriptMax).nullish(),
+  "occurredOn": zod.coerce.date().nullish(),
+  "saveIntent": zod.enum(['save', 'later']).optional()
+})
+
+export const UpdateCaptureResponse = zod.object({
+  "id": zod.string().uuid(),
+  "userId": zod.string().uuid(),
+  "mode": zod.enum(['thought', 'story']),
+  "title": zod.string(),
+  "body": zod.string(),
+  "bodyPreview": zod.string(),
+  "inputKind": zod.enum(['typed', 'voice', 'imported']),
+  "audioKey": zod.string().nullish(),
+  "transcript": zod.string().nullish(),
+  "occurredOn": zod.coerce.date().nullish(),
+  "status": zod.enum(['draft', 'incomplete', 'processing', 'angled', 'archived']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Retry extraction for a failed source
  */
 export const RetrySourceParams = zod.object({

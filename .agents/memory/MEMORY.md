@@ -1,1 +1,2 @@
 - [Evidence grounding](evidence-grounding.md) — generated claims must cite stored evidence IDs and pass support validation before users can see them.
+- [Trustworthy Catalog](trustworthy-catalog.md) — Catalog shows only persisted domain records; future AI tabs stay honestly empty until their entities exist.

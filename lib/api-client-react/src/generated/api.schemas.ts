@@ -114,6 +114,142 @@ export interface WorkspaceInput {
   data: WorkspaceData;
 }
 
+export type CaptureMode = typeof CaptureMode[keyof typeof CaptureMode];
+
+
+export const CaptureMode = {
+  thought: 'thought',
+  story: 'story',
+} as const;
+
+export type CaptureInputKind = typeof CaptureInputKind[keyof typeof CaptureInputKind];
+
+
+export const CaptureInputKind = {
+  typed: 'typed',
+  voice: 'voice',
+  imported: 'imported',
+} as const;
+
+export type CaptureStatus = typeof CaptureStatus[keyof typeof CaptureStatus];
+
+
+export const CaptureStatus = {
+  draft: 'draft',
+  incomplete: 'incomplete',
+  processing: 'processing',
+  angled: 'angled',
+  archived: 'archived',
+} as const;
+
+export type CatalogTab = typeof CatalogTab[keyof typeof CatalogTab];
+
+
+export const CatalogTab = {
+  thoughts: 'thoughts',
+  stories: 'stories',
+  angles: 'angles',
+  drafts: 'drafts',
+} as const;
+
+export interface CaptureRecord {
+  id: string;
+  userId: string;
+  mode: CaptureMode;
+  title: string;
+  body: string;
+  bodyPreview: string;
+  inputKind: CaptureInputKind;
+  /** @nullable */
+  audioKey?: string | null;
+  /** @nullable */
+  transcript?: string | null;
+  /** @nullable */
+  occurredOn?: string | null;
+  status: CaptureStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CaptureInputSaveIntent = typeof CaptureInputSaveIntent[keyof typeof CaptureInputSaveIntent];
+
+
+export const CaptureInputSaveIntent = {
+  save: 'save',
+  later: 'later',
+} as const;
+
+export interface CaptureInput {
+  mode: CaptureMode;
+  /** @maxLength 180 */
+  title?: string;
+  /** @maxLength 100000 */
+  body: string;
+  inputKind?: CaptureInputKind;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  audioKey?: string | null;
+  /**
+     * @maxLength 100000
+     * @nullable
+     */
+  transcript?: string | null;
+  /** @nullable */
+  occurredOn?: string | null;
+  saveIntent?: CaptureInputSaveIntent;
+  /** @maxLength 180 */
+  idempotencyKey?: string;
+}
+
+export type CaptureUpdateSaveIntent = typeof CaptureUpdateSaveIntent[keyof typeof CaptureUpdateSaveIntent];
+
+
+export const CaptureUpdateSaveIntent = {
+  save: 'save',
+  later: 'later',
+} as const;
+
+export interface CaptureUpdate {
+  mode?: CaptureMode;
+  /** @maxLength 180 */
+  title?: string;
+  /** @maxLength 100000 */
+  body?: string;
+  inputKind?: CaptureInputKind;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  audioKey?: string | null;
+  /**
+     * @maxLength 100000
+     * @nullable
+     */
+  transcript?: string | null;
+  /** @nullable */
+  occurredOn?: string | null;
+  saveIntent?: CaptureUpdateSaveIntent;
+}
+
+export type CatalogResponseCounts = {
+  thoughts: number;
+  stories: number;
+  angles: number;
+  drafts: number;
+};
+
+export interface CatalogResponse {
+  tab: CatalogTab;
+  items: CaptureRecord[];
+  counts: CatalogResponseCounts;
+  totalCount: number;
+  /** @nullable */
+  nextCursor: string | null;
+  hasMore: boolean;
+}
+
 export type SourceKind = typeof SourceKind[keyof typeof SourceKind];
 
 
@@ -252,4 +388,21 @@ export interface UploadUrlResponse {
   objectPath: string;
   metadata: UploadUrlRequest;
 }
+
+export type GetCatalogParams = {
+tab?: CatalogTab;
+/**
+ * @maxLength 500
+ */
+cursor?: string;
+/**
+ * @minimum 1
+ * @maximum 50
+ */
+limit?: number;
+};
+
+export type UpdateCapture409 = {
+  error: string;
+};
 

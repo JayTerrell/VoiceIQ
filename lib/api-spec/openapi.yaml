@@ -16,6 +16,8 @@ tags:
     description: Voice IQ sources and evidence operations
   - name: storage
     description: Private source file storage
+  - name: captures
+    description: User captures and catalog
 paths:
   /healthz:
     get:
@@ -118,6 +120,95 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CreateSourceResult"
+  /captures:
+    post:
+      operationId: createCapture
+      tags: [captures]
+      summary: Create a thought or story capture
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaptureInput"
+      responses:
+        "201":
+          description: Created capture
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureRecord"
+  /catalog:
+    get:
+      operationId: getCatalog
+      tags: [captures]
+      summary: Get the user's paged capture catalog
+      parameters:
+        - name: tab
+          in: query
+          schema:
+            $ref: "#/components/schemas/CatalogTab"
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 500 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: Catalog page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CatalogResponse"
+  /captures/{captureId}:
+    get:
+      operationId: getCapture
+      tags: [captures]
+      summary: Get one capture
+      parameters:
+        - name: captureId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Capture
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureRecord"
+    patch:
+      operationId: updateCapture
+      tags: [captures]
+      summary: Autosave or update a capture
+      parameters:
+        - name: captureId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CaptureUpdate"
+      responses:
+        "200":
+          description: Updated capture
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptureRecord"
+        "409":
+          description: Conflicting stale capture mode update
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
   /sources/{sourceId}/retry:
     post:
       operationId: retrySource
@@ -269,22 +360,91 @@ components:
           type: ["string", "null"]
         selectedAngle:
           type: ["string", "null"]
+    CaptureMode:
+      type: string
+      enum: [thought, story]
+    CaptureInputKind:
+      type: string
+      enum: [typed, voice, imported]
+    CaptureStatus:
+      type: string
+      enum: [draft, incomplete, processing, angled, archived]
+    CatalogTab:
+      type: string
+      enum: [thoughts, stories, angles, drafts]
     Capture:
       type: object
       required: [id, title, body, kind, createdAt]
       properties:
-        id:
+        id: { type: string }
+        title: { type: string }
+        body: { type: string }
+        kind: { type: string, enum: [Story, Thought] }
+        createdAt: { type: string, format: date-time }
+    CaptureRecord:
+      type: object
+      required: [id, userId, mode, title, body, inputKind, status, bodyPreview, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        mode: { $ref: "#/components/schemas/CaptureMode" }
+        title: { type: string }
+        body: { type: string }
+        bodyPreview: { type: string }
+        inputKind: { $ref: "#/components/schemas/CaptureInputKind" }
+        audioKey: { type: ["string", "null"] }
+        transcript: { type: ["string", "null"] }
+        occurredOn: { type: ["string", "null"], format: date }
+        status: { $ref: "#/components/schemas/CaptureStatus" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CaptureInput:
+      type: object
+      required: [mode, body]
+      properties:
+        mode: { $ref: "#/components/schemas/CaptureMode" }
+        title: { type: string, maxLength: 180 }
+        body: { type: string, maxLength: 100000 }
+        inputKind: { $ref: "#/components/schemas/CaptureInputKind" }
+        audioKey: { type: ["string", "null"], maxLength: 500 }
+        transcript: { type: ["string", "null"], maxLength: 100000 }
+        occurredOn: { type: ["string", "null"], format: date }
+        saveIntent:
           type: string
-        title:
+          enum: [save, later]
+        idempotencyKey: { type: string, maxLength: 180 }
+    CaptureUpdate:
+      type: object
+      properties:
+        mode: { $ref: "#/components/schemas/CaptureMode" }
+        title: { type: string, maxLength: 180 }
+        body: { type: string, maxLength: 100000 }
+        inputKind: { $ref: "#/components/schemas/CaptureInputKind" }
+        audioKey: { type: ["string", "null"], maxLength: 500 }
+        transcript: { type: ["string", "null"], maxLength: 100000 }
+        occurredOn: { type: ["string", "null"], format: date }
+        saveIntent:
           type: string
-        body:
-          type: string
-        kind:
-          type: string
-          enum: [Story, Thought]
-        createdAt:
-          type: string
-          format: date-time
+          enum: [save, later]
+    CatalogResponse:
+      type: object
+      required: [tab, items, counts, totalCount, nextCursor, hasMore]
+      properties:
+        tab: { $ref: "#/components/schemas/CatalogTab" }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/CaptureRecord" }
+        counts:
+          type: object
+          required: [thoughts, stories, angles, drafts]
+          properties:
+            thoughts: { type: integer }
+            stories: { type: integer }
+            angles: { type: integer }
+            drafts: { type: integer }
+        totalCount: { type: integer }
+        nextCursor: { type: ["string", "null"] }
+        hasMore: { type: boolean }
     Source:
       type: object
       required: [id, name, meta, state]

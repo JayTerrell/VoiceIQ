@@ -21,10 +21,16 @@ import type {
 
 import type {
   BackgroundResponse,
+  CaptureInput,
+  CaptureRecord,
+  CaptureUpdate,
+  CatalogResponse,
   CreateSourceInput,
   CreateSourceResult,
+  GetCatalogParams,
   HealthStatus,
   Job,
+  UpdateCapture409,
   UploadUrlRequest,
   UploadUrlResponse,
   User,
@@ -631,6 +637,344 @@ export const useCreateSource = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateSourceMutationOptions(options));
+    }
+
+export const getCreateCaptureUrl = () => {
+
+
+
+
+  return `/api/captures`
+}
+
+/**
+ * @summary Create a thought or story capture
+ */
+export const createCapture = async (captureInput: CaptureInput, options?: Parameters<typeof customFetch>[1]): Promise<CaptureRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CaptureRecord>(getCreateCaptureUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(captureInput)
+  }
+);}
+
+
+
+
+
+export const getCreateCaptureMutationKey = () => ['createCapture'] as const;
+
+export const getCreateCaptureMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCapture>>, TError,CreateCaptureMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCapture>>, TError,CreateCaptureMutationVariables, TContext> => {
+
+const mutationKey = getCreateCaptureMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCapture>>, CreateCaptureMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createCapture(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCaptureMutationResult = NonNullable<Awaited<ReturnType<typeof createCapture>>>
+    export type CreateCaptureMutationBody = BodyType<CaptureInput>
+    export type CreateCaptureMutationError = ErrorType<unknown>
+    export type CreateCaptureMutationVariables = {data: BodyType<CaptureInput>}
+
+    /**
+ * @summary Create a thought or story capture
+ */
+export const useCreateCapture = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCapture>>, TError,CreateCaptureMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCapture>>,
+        TError,
+        CreateCaptureMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCaptureMutationOptions(options));
+    }
+
+export const getGetCatalogUrl = (params?: GetCatalogParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/catalog?${stringifiedParams}` : `/api/catalog`
+}
+
+/**
+ * @summary Get the user's paged capture catalog
+ */
+export const getCatalog = async (params?: GetCatalogParams, options?: Parameters<typeof customFetch>[1]): Promise<CatalogResponse> => {
+
+  return customFetch<CatalogResponse>(getGetCatalogUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCatalogQueryKey = (params?: GetCatalogParams,) => {
+    return [
+    `/api/catalog`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCatalogQueryOptions = <TData = Awaited<ReturnType<typeof getCatalog>>, TError = ErrorType<unknown>>(params?: GetCatalogParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCatalogQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCatalog>>> = ({ signal }) => getCatalog(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCatalog>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof getCatalog>>>
+export type GetCatalogQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the user's paged capture catalog
+ */
+
+export function useGetCatalog<TData = Awaited<ReturnType<typeof getCatalog>>, TError = ErrorType<unknown>>(
+ params?: GetCatalogParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCatalog>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCatalogQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCaptureUrl = (captureId: string,) => {
+
+
+
+
+  return `/api/captures/${captureId}`
+}
+
+/**
+ * @summary Get one capture
+ */
+export const getCapture = async (captureId: string, options?: Parameters<typeof customFetch>[1]): Promise<CaptureRecord> => {
+
+  return customFetch<CaptureRecord>(getGetCaptureUrl(captureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCaptureQueryKey = (captureId: string,) => {
+    return [
+    `/api/captures/${captureId}`
+    ] as const;
+    }
+
+
+export const getGetCaptureQueryOptions = <TData = Awaited<ReturnType<typeof getCapture>>, TError = ErrorType<unknown>>(captureId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCapture>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCaptureQueryKey(captureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCapture>>> = ({ signal }) => getCapture(captureId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: captureId !== null && captureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCapture>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCaptureQueryResult = NonNullable<Awaited<ReturnType<typeof getCapture>>>
+export type GetCaptureQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get one capture
+ */
+
+export function useGetCapture<TData = Awaited<ReturnType<typeof getCapture>>, TError = ErrorType<unknown>>(
+ captureId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCapture>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCaptureQueryOptions(captureId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateCaptureUrl = (captureId: string,) => {
+
+
+
+
+  return `/api/captures/${captureId}`
+}
+
+/**
+ * @summary Autosave or update a capture
+ */
+export const updateCapture = async (captureId: string,
+    captureUpdate: CaptureUpdate, options?: Parameters<typeof customFetch>[1]): Promise<CaptureRecord> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CaptureRecord>(getUpdateCaptureUrl(captureId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(captureUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateCaptureMutationKey = () => ['updateCapture'] as const;
+
+export const getUpdateCaptureMutationOptions = <TError = ErrorType<UpdateCapture409>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCapture>>, TError,UpdateCaptureMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCapture>>, TError,UpdateCaptureMutationVariables, TContext> => {
+
+const mutationKey = getUpdateCaptureMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCapture>>, UpdateCaptureMutationVariables> = (props) => {
+          const {captureId,data} = props ?? {};
+
+          return  updateCapture(captureId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCaptureMutationResult = NonNullable<Awaited<ReturnType<typeof updateCapture>>>
+    export type UpdateCaptureMutationBody = BodyType<CaptureUpdate>
+    export type UpdateCaptureMutationError = ErrorType<UpdateCapture409>
+    export type UpdateCaptureMutationVariables = {captureId: string;data: BodyType<CaptureUpdate>}
+
+    /**
+ * @summary Autosave or update a capture
+ */
+export const useUpdateCapture = <TError = ErrorType<UpdateCapture409>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCapture>>, TError,UpdateCaptureMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateCapture>>,
+        TError,
+        UpdateCaptureMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCaptureMutationOptions(options));
     }
 
 export const getRetrySourceUrl = (sourceId: string,) => {
