@@ -238,6 +238,7 @@ export async function getBackgroundCatalog(userId: string) {
 
   const evidenceBySource = new Map<string, typeof evidence>();
   for (const item of evidence) {
+    if (!item.sourceId) continue;
     const group = evidenceBySource.get(item.sourceId) ?? [];
     group.push(item);
     evidenceBySource.set(item.sourceId, group);

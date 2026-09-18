@@ -12,11 +12,13 @@ interface SidebarProps {
 
 export function Sidebar({ navStats, displayName, onSignOut }: SidebarProps) {
   const [location] = useLocation();
+  const pathname = location.split("?")[0];
 
   const nav = [
     { label: "Home", key: "", path: "/", count: "" },
     { label: "Capture", key: "capture", path: "/capture", count: "" },
     { label: "Catalog", key: "catalog", path: "/catalog", count: String(navStats.catalogCount) },
+    { label: "Angles", key: "angles", path: "/angles", count: "" },
     { label: "The plan", key: "plan", path: "/plan", count: String(navStats.planCount) },
     { label: "Background", key: "background", path: "/background", count: String(navStats.backgroundCount) }
   ];
@@ -36,7 +38,7 @@ export function Sidebar({ navStats, displayName, onSignOut }: SidebarProps) {
 
       <nav style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
         {nav.map(n => {
-          const isActive = location === n.path;
+           const isActive = pathname === n.path;
           return (
             <Link key={n.key} href={n.path} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', width: '100%', textAlign: 'left', padding: '8px 12px 8px 14px', border: '0', borderLeft: `2px solid ${isActive ? '#0088b0' : 'transparent'}`, borderRadius: '0 6px 6px 0', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '17px', fontWeight: isActive ? 600 : 400, background: isActive ? '#eae9e7' : 'transparent', color: isActive ? 'var(--color-text)' : 'var(--color-neutral-800)', textDecoration: 'none' }}>
               <span>{n.label}</span>

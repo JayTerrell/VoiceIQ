@@ -209,6 +209,79 @@ paths:
                 required: [error]
                 properties:
                   error: { type: string }
+  /captures/{captureId}/angles:
+    post:
+      operationId: createCaptureAngles
+      tags: [captures]
+      summary: Queue evidence-grounded angle generation for a story capture
+      parameters:
+        - name: captureId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "202":
+          description: Angle generation queued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AngleGenerationResult" }
+        "409":
+          description: Capture is not eligible
+          content:
+            application/json:
+              schema: { type: object, required: [error], properties: { error: { type: string } } }
+    get:
+      operationId: getCaptureAngles
+      tags: [captures]
+      summary: Get non-dismissed angles for a capture
+      parameters:
+        - name: captureId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Angles
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Angle" } }
+  /captures/{captureId}/angles/status:
+    get:
+      operationId: getCaptureAnglesStatus
+      tags: [captures]
+      summary: Get angles and the latest angle-generation job for reload recovery
+      parameters:
+        - name: captureId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Angle generation status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AngleStatus" }
+  /angles/{angleId}/dismiss:
+    post:
+      operationId: dismissAngle
+      tags: [captures]
+      summary: Dismiss an angle without deleting it
+      parameters:
+        - name: angleId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DismissAngleInput" }
+      responses:
+        "200":
+          description: Dismissed angle
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Angle" }
   /sources/{sourceId}/retry:
     post:
       operationId: retrySource
@@ -433,7 +506,10 @@ components:
         tab: { $ref: "#/components/schemas/CatalogTab" }
         items:
           type: array
-          items: { $ref: "#/components/schemas/CaptureRecord" }
+          items:
+            oneOf:
+              - { $ref: "#/components/schemas/CaptureRecord" }
+              - { $ref: "#/components/schemas/Angle" }
         counts:
           type: object
           required: [thoughts, stories, angles, drafts]
@@ -544,16 +620,68 @@ components:
         byteSize: { type: integer, minimum: 1, maximum: 10485760 }
     Job:
       type: object
-      required: [id, sourceId, status, attempts, createdAt]
+      required: [id, status, attempts, createdAt]
       properties:
         id: { type: string, format: uuid }
-        sourceId: { type: string, format: uuid }
+        kind: { type: string, enum: [extract_source, extract_capture, find_angles] }
+        sourceId: { type: ["string", "null"], format: uuid }
+        captureId: { type: ["string", "null"], format: uuid }
+        generationId: { type: string, format: uuid }
         status:
           type: string
           enum: [queued, running, succeeded, failed]
         attempts: { type: integer }
         error: { type: ["string", "null"] }
         createdAt: { type: string, format: date-time }
+    AngleEvidence:
+      type: object
+      required: [id, statement, quote, locator, role, title]
+      properties:
+        id: { type: string, format: uuid }
+        statement: { type: string }
+        quote: { type: string }
+        locator: { type: object, additionalProperties: true }
+        role: { type: string, enum: [proof, colour, counterpoint] }
+        title: { type: string }
+        confidence: { type: number }
+    Angle:
+      type: object
+      required: [id, captureId, title, premise, rationale, risk, status, score, evidence, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        captureId: { type: string, format: uuid }
+        title: { type: string }
+        premise: { type: string }
+        rationale: { type: string }
+        risk: { type: string, enum: [safe, exposed] }
+        status: { type: string, enum: [proposed, shortlisted, written, dismissed] }
+        score: { type: number }
+        evidence:
+          type: array
+          items: { $ref: "#/components/schemas/AngleEvidence" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    AngleGenerationResult:
+      type: object
+      required: [job]
+      properties:
+        job: { $ref: "#/components/schemas/Job" }
+    AngleStatus:
+      type: object
+      required: [angles, latestJob]
+      properties:
+        angles:
+          type: array
+          items: { $ref: "#/components/schemas/Angle" }
+        latestJob:
+          oneOf:
+            - { $ref: "#/components/schemas/Job" }
+            - { type: "null" }
+    DismissAngleInput:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, minLength: 1, maxLength: 500 }
     CreateSourceResult:
       type: object
       required: [source, job]

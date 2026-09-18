@@ -29,6 +29,41 @@
       "when": 1789758705522,
       "tag": "0003_far_sauron",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1789760067401,
+      "tag": "0004_wandering_mystique",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1789760076592,
+      "tag": "0005_glamorous_loki",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1789760077000,
+      "tag": "0006_owner_guards",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1789760078000,
+      "tag": "0007_stage_four_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1789760079000,
+      "tag": "0008_integrity_nulls",
+      "breakpoints": true
     }
   ]
 }

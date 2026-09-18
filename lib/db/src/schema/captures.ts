@@ -18,6 +18,7 @@ export const capturesTable = pgTable("voice_iq_captures", {
   transcript: text("transcript"),
   occurredOn: date("occurred_on", { mode: "string" }),
   status: captureStatusEnum("status").notNull().default("draft"),
+  evidenceBodyHash: text("evidence_body_hash"),
   idempotencyKey: text("idempotency_key"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),

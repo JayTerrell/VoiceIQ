@@ -14,6 +14,7 @@ import { extractText } from "unpdf";
 import { z } from "zod";
 import { logger } from "./logger";
 import { ObjectStorageService } from "./objectStorage";
+import { terminalizeDependentAngleJobs } from "./angleWorker";
 
 const storage = new ObjectStorageService();
 const activeJobs = new Set<string>();
@@ -66,6 +67,13 @@ export async function processExtractionJob(jobId: string) {
   try {
     const [currentJob] = await db.select().from(jobsTable).where(eq(jobsTable.id, jobId)).limit(1);
     if (!currentJob || currentJob.attempts >= 3) return;
+    if (currentJob.kind === "extract_capture" || currentJob.kind === "find_angles") {
+      const { processCaptureExtractionJob, processAngleJob } = await import("./angleWorker");
+      if (currentJob.kind === "extract_capture") await processCaptureExtractionJob(jobId);
+      else await processAngleJob(jobId);
+      return;
+    }
+    if (!currentJob.sourceId) throw new Error("Source extraction job has no source.");
     const now = new Date();
     const leaseExpiresAt = new Date(now.getTime() + 15 * 60 * 1000);
     claimToken = randomUUID();
@@ -101,7 +109,7 @@ export async function processExtractionJob(jobId: string) {
       ));
     }, 60_000);
     heartbeat.unref();
-    const [source] = await db.select().from(sourcesTable).where(eq(sourcesTable.id, job.sourceId)).limit(1);
+    const [source] = await db.select().from(sourcesTable).where(eq(sourcesTable.id, job.sourceId!)).limit(1);
     if (!source) throw new Error("Source no longer exists.");
 
     await db.transaction(async (tx) => {
@@ -266,7 +274,7 @@ export async function processExtractionJob(jobId: string) {
           status: "failed",
           failureReason: "We could not extract reliable evidence. Retry this source.",
         }).where(and(
-          eq(sourcesTable.id, job.sourceId),
+          eq(sourcesTable.id, job.sourceId!),
           eq(sourcesTable.currentGenerationId, job.generationId),
         ));
       });
@@ -310,9 +318,12 @@ export async function resumeQueuedExtractions() {
         status: "failed",
         failureReason: "We could not extract reliable evidence. Retry this source.",
       }).where(and(
-        eq(sourcesTable.id, terminal.sourceId),
+        eq(sourcesTable.id, terminal.sourceId!),
         eq(sourcesTable.currentGenerationId, terminal.generationId),
       ));
+       if (terminal.kind === "extract_capture" && terminal.captureId) {
+         await terminalizeDependentAngleJobs(tx, terminal.captureId, "Capture evidence extraction stopped after three attempts; angle generation prerequisite failed.");
+       }
     });
   }
   const queued = await db.select({ id: jobsTable.id }).from(jobsTable)

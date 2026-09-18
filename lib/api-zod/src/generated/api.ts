@@ -241,7 +241,10 @@ export const CreateSourceResponse = zod.object({
 }),
   "job": zod.object({
   "id": zod.string().uuid(),
-  "sourceId": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
   "error": zod.string().nullish(),
@@ -312,7 +315,7 @@ export const GetCatalogQueryParams = zod.object({
 
 export const GetCatalogResponse = zod.object({
   "tab": zod.enum(['thoughts', 'stories', 'angles', 'drafts']),
-  "items": zod.array(zod.object({
+  "items": zod.array(zod.union([zod.object({
   "id": zod.string().uuid(),
   "userId": zod.string().uuid(),
   "mode": zod.enum(['thought', 'story']),
@@ -326,7 +329,27 @@ export const GetCatalogResponse = zod.object({
   "status": zod.enum(['draft', 'incomplete', 'processing', 'angled', 'archived']),
   "createdAt": zod.coerce.date(),
   "updatedAt": zod.coerce.date()
+}),zod.object({
+  "id": zod.string().uuid(),
+  "captureId": zod.string().uuid(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "rationale": zod.string(),
+  "risk": zod.enum(['safe', 'exposed']),
+  "status": zod.enum(['proposed', 'shortlisted', 'written', 'dismissed']),
+  "score": zod.number(),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "statement": zod.string(),
+  "quote": zod.string(),
+  "locator": zod.record(zod.string(), zod.unknown()),
+  "role": zod.enum(['proof', 'colour', 'counterpoint']),
+  "title": zod.string(),
+  "confidence": zod.number().optional()
 })),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})])),
   "counts": zod.object({
   "thoughts": zod.number().int(),
   "stories": zod.number().int(),
@@ -409,6 +432,140 @@ export const UpdateCaptureResponse = zod.object({
 
 
 /**
+ * @summary Queue evidence-grounded angle generation for a story capture
+ */
+export const CreateCaptureAnglesParams = zod.object({
+  "captureId": zod.coerce.string().uuid()
+})
+
+export const CreateCaptureAnglesResponse = zod.object({
+  "job": zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Get non-dismissed angles for a capture
+ */
+export const GetCaptureAnglesParams = zod.object({
+  "captureId": zod.coerce.string().uuid()
+})
+
+export const GetCaptureAnglesResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "captureId": zod.string().uuid(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "rationale": zod.string(),
+  "risk": zod.enum(['safe', 'exposed']),
+  "status": zod.enum(['proposed', 'shortlisted', 'written', 'dismissed']),
+  "score": zod.number(),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "statement": zod.string(),
+  "quote": zod.string(),
+  "locator": zod.record(zod.string(), zod.unknown()),
+  "role": zod.enum(['proof', 'colour', 'counterpoint']),
+  "title": zod.string(),
+  "confidence": zod.number().optional()
+})),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const GetCaptureAnglesResponse = zod.array(GetCaptureAnglesResponseItem)
+
+
+/**
+ * @summary Get angles and the latest angle-generation job for reload recovery
+ */
+export const GetCaptureAnglesStatusParams = zod.object({
+  "captureId": zod.coerce.string().uuid()
+})
+
+export const GetCaptureAnglesStatusResponse = zod.object({
+  "angles": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "captureId": zod.string().uuid(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "rationale": zod.string(),
+  "risk": zod.enum(['safe', 'exposed']),
+  "status": zod.enum(['proposed', 'shortlisted', 'written', 'dismissed']),
+  "score": zod.number(),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "statement": zod.string(),
+  "quote": zod.string(),
+  "locator": zod.record(zod.string(), zod.unknown()),
+  "role": zod.enum(['proof', 'colour', 'counterpoint']),
+  "title": zod.string(),
+  "confidence": zod.number().optional()
+})),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})),
+  "latestJob": zod.union([zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Dismiss an angle without deleting it
+ */
+export const DismissAngleParams = zod.object({
+  "angleId": zod.coerce.string().uuid()
+})
+
+export const dismissAngleBodyReasonMax = 500;
+
+
+
+export const DismissAngleBody = zod.object({
+  "reason": zod.string().min(1).max(dismissAngleBodyReasonMax)
+})
+
+export const DismissAngleResponse = zod.object({
+  "id": zod.string().uuid(),
+  "captureId": zod.string().uuid(),
+  "title": zod.string(),
+  "premise": zod.string(),
+  "rationale": zod.string(),
+  "risk": zod.enum(['safe', 'exposed']),
+  "status": zod.enum(['proposed', 'shortlisted', 'written', 'dismissed']),
+  "score": zod.number(),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "statement": zod.string(),
+  "quote": zod.string(),
+  "locator": zod.record(zod.string(), zod.unknown()),
+  "role": zod.enum(['proof', 'colour', 'counterpoint']),
+  "title": zod.string(),
+  "confidence": zod.number().optional()
+})),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
  * @summary Retry extraction for a failed source
  */
 export const RetrySourceParams = zod.object({
@@ -417,7 +574,10 @@ export const RetrySourceParams = zod.object({
 
 export const RetrySourceResponse = zod.object({
   "id": zod.string().uuid(),
-  "sourceId": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
   "error": zod.string().nullish(),
@@ -434,7 +594,10 @@ export const GetJobParams = zod.object({
 
 export const GetJobResponse = zod.object({
   "id": zod.string().uuid(),
-  "sourceId": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
   "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
   "attempts": zod.number().int(),
   "error": zod.string().nullish(),

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { getGetCatalogQueryKey, useGetCatalog } from "@workspace/api-client-react";
-import type { CatalogTab, CaptureRecord } from "@workspace/api-client-react/schemas";
+import type { Angle, CatalogTab, CaptureRecord } from "@workspace/api-client-react/schemas";
 
 const tabs: { value: CatalogTab; label: string }[] = [
   { value: "thoughts", label: "Thoughts" },
@@ -21,7 +21,7 @@ export default function Catalog() {
   const tab = tabs.some((candidate) => candidate.value === requestedTab) ? requestedTab! : "thoughts";
   const [pageTab, setPageTab] = useState<CatalogTab>(tab);
   const [cursor, setCursor] = useState<string | undefined>();
-  const [pages, setPages] = useState<Record<string, CaptureRecord[]>>({});
+  const [pages, setPages] = useState<Record<string, (CaptureRecord | Angle)[]>>({});
   const [pageOrder, setPageOrder] = useState<string[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
   const queryCursor = pageTab === tab ? cursor : undefined;
@@ -79,21 +79,24 @@ export default function Catalog() {
       {catalog.error && <p data-testid="status-catalog-error" role="alert" style={{ marginTop: "30px", color: "#a33a32" }}>We could not load your catalog. Please try again.</p>}
       {!catalog.isLoading && !catalog.error && !items.length && (
         <div data-testid={`empty-catalog-${tab}`} style={{ marginTop: "30px", padding: "28px 4px", color: "var(--color-neutral-600)" }}>
-          <p style={{ margin: 0, fontFamily: "var(--font-heading)", fontSize: "24px", color: "var(--color-text)" }}>{tab === "angles" ? "Angles come next." : tab === "drafts" ? "No drafts yet." : "Nothing here yet."}</p>
-          <p style={{ margin: "8px 0 0" }}>{tab === "angles" ? "Once your captures are ready, Voice IQ will find defensible angles from your evidence." : tab === "drafts" ? "Your first draft will appear here when you choose an angle." : "Start a capture and it will stay here until you're ready to use it."}</p>
+          <p style={{ margin: 0, fontFamily: "var(--font-heading)", fontSize: "24px", color: "var(--color-text)" }}>{tab === "angles" ? "No angles yet." : tab === "drafts" ? "No drafts yet." : "Nothing here yet."}</p>
+          <p style={{ margin: "8px 0 0" }}>{tab === "angles" ? "Save a story and find angles grounded in your evidence." : tab === "drafts" ? "Your first draft will appear here when you choose an angle." : "Start a capture and it will stay here until you're ready to use it."}</p>
         </div>
       )}
       <div aria-live="polite">
-        {items.map((item) => (
-          <button key={item.id} type="button" data-testid={`row-capture-${item.id}`} onClick={() => setLocation(`/capture?id=${item.id}`)} style={{ width: "100%", textAlign: "left", display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "baseline", justifyContent: "space-between", padding: "22px 4px", border: "0", borderBottom: "1px solid var(--color-divider)", background: "none", cursor: "pointer", fontFamily: "var(--font-body)" }}>
+        {items.map((item) => {
+          const capture = "bodyPreview" in item;
+          return (
+          <button key={item.id} type="button" data-testid={`row-catalog-${item.id}`} onClick={() => setLocation(capture ? `/capture?id=${item.id}` : `/angles?captureId=${item.captureId}`)} style={{ width: "100%", textAlign: "left", display: "flex", flexWrap: "wrap", gap: "20px", alignItems: "baseline", justifyContent: "space-between", padding: "22px 4px", border: "0", borderBottom: "1px solid var(--color-divider)", background: "none", cursor: "pointer", fontFamily: "var(--font-body)" }}>
             <span style={{ flex: "1 1 320px", minWidth: "240px", display: "flex", flexDirection: "column", gap: "5px" }}>
               <span data-testid={`title-capture-${item.id}`} style={{ fontFamily: "var(--font-heading)", fontWeight: "600", fontSize: "22px", lineHeight: "1.2", letterSpacing: "-0.02em" }}>{item.title}</span>
-              <span data-testid={`preview-capture-${item.id}`} style={{ fontSize: "15px", color: "var(--color-neutral-700)" }}>{item.bodyPreview}</span>
-              <span style={{ fontSize: "13px", color: "var(--color-neutral-600)" }}>{item.mode === "story" ? "Story" : "Thought"} · Saved {dateLabel(item.updatedAt)}</span>
+              <span data-testid={`preview-catalog-${item.id}`} style={{ fontSize: "15px", color: "var(--color-neutral-700)" }}>{capture ? item.bodyPreview : item.premise}</span>
+              <span style={{ fontSize: "13px", color: "var(--color-neutral-600)" }}>{capture ? `${item.mode === "story" ? "Story" : "Thought"} · Saved ${dateLabel(item.updatedAt)}` : `Angle · ${item.status} · Saved ${dateLabel(item.updatedAt)}`}</span>
             </span>
-            <span data-testid={`status-capture-${item.id}`} style={{ fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", color: item.status === "incomplete" ? "#a36b28" : "var(--color-accent-700)" }}>{item.status === "incomplete" ? "Unfinished" : item.status}</span>
+            <span data-testid={`status-catalog-${item.id}`} style={{ fontSize: "12px", letterSpacing: "0.12em", textTransform: "uppercase", color: capture && item.status === "incomplete" ? "#a36b28" : "var(--color-accent-700)" }}>{capture && item.status === "incomplete" ? "Unfinished" : item.status}</span>
           </button>
-        ))}
+          );
+        })}
       </div>
       {pageTab === tab && catalog.data?.hasMore && (
         <button type="button" data-testid="button-catalog-load-more" disabled={loadingMore} onClick={() => { setLoadingMore(true); setCursor(catalog.data?.nextCursor ?? undefined); }} className="btn btn-ghost" style={{ marginTop: "26px" }}>{loadingMore ? "Loading…" : "Load more"}</button>

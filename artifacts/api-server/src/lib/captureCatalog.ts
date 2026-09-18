@@ -1,5 +1,6 @@
-import { db, capturesTable, workspacesTable } from "@workspace/db";
+import { anglesTable, db, capturesTable, workspacesTable } from "@workspace/db";
 import { and, desc, eq, lt, or, sql, type SQL } from "drizzle-orm";
+import { listCatalogAngles } from "./angleCatalog";
 
 const previewLength = 280;
 const maxPageSize = 50;
@@ -174,6 +175,16 @@ async function migrateLegacyWorkspaceCaptures(userId: string) {
 export async function getCatalog(userId: string, tab: CatalogTab, cursor: string | undefined, requestedLimit: number) {
   await migrateLegacyWorkspaceCaptures(userId);
   const limit = Math.min(Math.max(requestedLimit || 20, 1), maxPageSize);
+  if (tab === "angles") {
+    const [angles, captureCounts] = await Promise.all([
+      listCatalogAngles(userId, cursor, limit),
+      db.select({ mode: capturesTable.mode, count: sql<number>`count(*)::int` }).from(capturesTable)
+        .where(and(eq(capturesTable.userId, userId), sql`${capturesTable.status} <> 'archived'`)).groupBy(capturesTable.mode),
+    ]);
+    const counts = { thoughts: 0, stories: 0, angles: angles.total, drafts: 0 };
+    for (const row of captureCounts) counts[row.mode === "thought" ? "thoughts" : "stories"] = row.count;
+    return { tab, items: angles.items, counts, totalCount: counts.thoughts + counts.stories + counts.angles, nextCursor: angles.nextCursor, hasMore: angles.hasMore };
+  }
   const decoded = decodeCursor(cursor);
   const tabMode = tab === "thoughts" ? "thought" : tab === "stories" ? "story" : undefined;
   const filters: SQL[] = [eq(capturesTable.userId, userId), sql`${capturesTable.status} <> 'archived'`];
@@ -191,8 +202,10 @@ export async function getCatalog(userId: string, tab: CatalogTab, cursor: string
     mode: capturesTable.mode,
     count: sql<number>`count(*)::int`,
   }).from(capturesTable).where(and(eq(capturesTable.userId, userId), sql`${capturesTable.status} <> 'archived'`)).groupBy(capturesTable.mode);
-  const counts = { thoughts: 0, stories: 0, angles: 0, drafts: 0 };
+  const [angleCount] = await db.select({ count: sql<number>`count(*)::int` }).from(anglesTable)
+    .where(and(eq(anglesTable.userId, userId), sql`${anglesTable.status} <> 'dismissed'`));
+  const counts = { thoughts: 0, stories: 0, angles: Number(angleCount?.count ?? 0), drafts: 0 };
   for (const row of countRows) counts[row.mode === "thought" ? "thoughts" : "stories"] = row.count;
   const next = hasMore && items.at(-1) ? encodeCursor(items.at(-1)!.createdAt, items.at(-1)!.id) : null;
-  return { tab, items: items.map(toCaptureResponse), counts, totalCount: counts.thoughts + counts.stories, nextCursor: next, hasMore };
+  return { tab, items: items.map(toCaptureResponse), counts, totalCount: counts.thoughts + counts.stories + counts.angles, nextCursor: next, hasMore };
 }

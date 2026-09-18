@@ -1,29 +1,17 @@
 import { Link, useLocation } from "wouter";
 import { useWorkspace } from "@/lib/workspace";
 import { THEMES } from "@/lib/dummy";
+import { useGetCatalog } from "@workspace/api-client-react";
+import type { Angle } from "@workspace/api-client-react/schemas";
 
 export default function Dashboard({ displayName = "Writer" }: { displayName?: string }) {
   const [_, setLocation] = useLocation();
-  const { data, saveData } = useWorkspace();
+  const { data } = useWorkspace();
 
-  const angleCount = data.captures?.length ? data.captures.length * 3 : 0;
-  
-  const readyAngles = data.captures?.filter(c => !data.published?.some(p => p.id === c.id)).slice(0, 3).map(c => ({
-    id: c.id,
-    title: c.title, 
-    point: c.body.slice(0, 80) + (c.body.length > 80 ? "..." : ""), 
-    source: `Captured ${new Date(c.createdAt).toLocaleDateString()}`
-  })) || [];
-
-  const handleWriteAngle = async (captureId: string, angleTitle: string) => {
-    const selected = data.captures.find(c => c.id === captureId);
-    await saveData({
-      selectedCaptureId: captureId,
-      selectedAngle: angleTitle,
-      ...(selected ? { draft: selected.body } : {}),
-    });
-    setLocation("/write");
-  };
+  const angleCatalog = useGetCatalog({ tab: "angles", limit: 3 });
+  const readyAngles = angleCatalog.data?.items
+    .filter((item): item is Angle => "premise" in item && item.status === "shortlisted")
+    .slice(0, 3) ?? [];
 
   const activeDraftCapture = data.selectedCaptureId ? data.captures?.find(c => c.id === data.selectedCaptureId) : null;
   const draftTitle = data.selectedAngle || activeDraftCapture?.title || "Untitled Draft";
@@ -57,25 +45,34 @@ export default function Dashboard({ displayName = "Writer" }: { displayName?: st
         </div>
       )}
 
-      {readyAngles.length > 0 && (
+      {angleCatalog.isLoading ? (
+        <p data-testid="status-home-angles-loading" style={{ margin: "0 0 48px", color: "var(--color-neutral-700)" }}>Checking your angles…</p>
+      ) : angleCatalog.error ? (
+        <p data-testid="status-home-angles-error" role="alert" style={{ margin: "0 0 48px", color: "#a33a32" }}>We couldn’t load your angles right now.</p>
+      ) : readyAngles.length > 0 ? (
         <>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '20px', borderBottom: '1px solid var(--color-text)', paddingBottom: '10px', marginBottom: '26px' }}>
             <h3 style={{ margin: '0', fontFamily: 'var(--font-heading)', fontWeight: '600', fontSize: '24px', letterSpacing: '-0.02em' }}>Ready to write</h3>
-            <button onClick={() => setLocation("/catalog")} style={{ background: 'none', border: '0', padding: '0', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--color-accent-700)' }}>All {angleCount} angles →</button>
+            <button data-testid="button-home-all-angles" onClick={() => setLocation("/catalog?tab=angles")} style={{ background: 'none', border: '0', padding: '0', cursor: 'pointer', fontFamily: 'var(--font-body)', fontSize: '15px', color: 'var(--color-accent-700)' }}>All {angleCatalog.data?.counts.angles ?? 0} angles →</button>
           </div>
           
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '32px', marginBottom: '60px' }}>
-            {readyAngles.map((a, i) => (
-              <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <span style={{ fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--color-neutral-600)' }}>{a.source}</span>
+            {readyAngles.map((a) => (
+              <div key={a.id} data-testid={`card-home-angle-${a.id}`} style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <span style={{ fontSize: '11px', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--color-neutral-600)' }}>{a.risk === "exposed" ? "Exposed angle" : "Safe angle"} · {a.evidence.length} proof{a.evidence.length === 1 ? "" : "s"}</span>
                 <p style={{ margin: '0', fontFamily: 'var(--font-heading)', fontWeight: '600', fontSize: '24px', lineHeight: '1.15', letterSpacing: '-0.02em' }}>{a.title}</p>
-                <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.5', color: 'var(--color-neutral-700)' }}>{a.point}</p>
+                <p style={{ margin: '0', fontSize: '16px', lineHeight: '1.5', color: 'var(--color-neutral-700)' }}>{a.premise}</p>
                 <span style={{ flex: 1 }}></span>
-                <button onClick={() => handleWriteAngle(a.id, a.title)} className="btn btn-secondary" style={{ borderRadius: '8px', fontSize: '15px', alignSelf: 'flex-start', marginTop: '8px' }}>Write this</button>
+                <button data-testid={`button-home-angle-${a.id}`} onClick={() => setLocation(`/angles?captureId=${a.captureId}`)} className="btn btn-secondary" style={{ borderRadius: '8px', fontSize: '15px', alignSelf: 'flex-start', marginTop: '8px' }}>Review angle</button>
               </div>
             ))}
           </div>
         </>
+      ) : (
+        <div data-testid="empty-home-angles" style={{ margin: "0 0 48px", padding: "22px 0", borderTop: "1px solid var(--color-text)" }}>
+          <h3 style={{ margin: "0 0 7px", fontFamily: "var(--font-heading)", fontSize: "24px" }}>No angles ready yet.</h3>
+          <p style={{ margin: 0, color: "var(--color-neutral-700)" }}>Save a Story and find angles grounded in your evidence. They’ll appear here when ready.</p>
+        </div>
       )}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '56px' }}>

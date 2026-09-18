@@ -6,6 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './angle';
+export * from './angleEvidence';
+export * from './angleEvidenceLocator';
+export * from './angleEvidenceRole';
+export * from './angleGenerationResult';
+export * from './angleRisk';
+export * from './angleStatus';
+export * from './angleStatusProperty';
 export * from './backgroundResponse';
 export * from './backgroundResponseTotals';
 export * from './capture';
@@ -22,13 +30,16 @@ export * from './catalogResponse';
 export * from './catalogResponseCounts';
 export * from './catalogSource';
 export * from './catalogTab';
+export * from './createCaptureAngles409';
 export * from './createSourceInput';
 export * from './createSourceResult';
+export * from './dismissAngleInput';
 export * from './evidence';
 export * from './evidenceLocator';
 export * from './getCatalogParams';
 export * from './healthStatus';
 export * from './job';
+export * from './jobKind';
 export * from './jobStatus';
 export * from './onboardingSourceInput';
 export * from './publishedPost';

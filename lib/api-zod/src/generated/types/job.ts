@@ -5,11 +5,17 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { JobKind } from './jobKind';
 import type { JobStatus } from './jobStatus';
 
 export interface Job {
   id: string;
-  sourceId: string;
+  kind?: JobKind;
+  /** @nullable */
+  sourceId?: string | null;
+  /** @nullable */
+  captureId?: string | null;
+  generationId?: string;
   status: JobStatus;
   attempts: number;
   /** @nullable */

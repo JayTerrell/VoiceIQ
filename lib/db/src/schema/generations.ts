@@ -2,6 +2,7 @@ import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, u
 import { sql } from "drizzle-orm";
 import { usersTable } from "./users";
 import { sourcesTable } from "./sources";
+import { capturesTable } from "./captures";
 
 export const generationStatusEnum = pgEnum("voice_iq_generation_status", ["queued", "running", "succeeded", "failed"]);
 export const jobStatusEnum = pgEnum("voice_iq_job_status", ["queued", "running", "succeeded", "failed"]);
@@ -10,7 +11,7 @@ export const generationsTable = pgTable("voice_iq_generations", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   kind: text("kind").notNull(),
-  inputRef: uuid("input_ref").notNull().references(() => sourcesTable.id, { onDelete: "cascade" }),
+  inputRef: uuid("input_ref"),
   promptVersion: text("prompt_version").notNull(),
   model: text("model").notNull(),
   inputTokens: integer("input_tokens").notNull().default(0),
@@ -27,7 +28,8 @@ export const jobsTable = pgTable("voice_iq_jobs", {
   id: uuid("id").primaryKey().defaultRandom(),
   userId: uuid("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   kind: text("kind").notNull(),
-  sourceId: uuid("source_id").notNull().references(() => sourcesTable.id, { onDelete: "cascade" }),
+  sourceId: uuid("source_id").references(() => sourcesTable.id, { onDelete: "cascade" }),
+  captureId: uuid("capture_id").references(() => capturesTable.id, { onDelete: "cascade" }),
   generationId: uuid("generation_id").notNull().references(() => generationsTable.id, { onDelete: "cascade" }),
   status: jobStatusEnum("status").notNull().default("queued"),
   attempts: integer("attempts").notNull().default(0),
@@ -43,7 +45,10 @@ export const jobsTable = pgTable("voice_iq_jobs", {
 }, (table) => [
   index("voice_iq_jobs_status_idx").on(table.status, table.createdAt),
   index("voice_iq_jobs_user_idx").on(table.userId),
-  uniqueIndex("voice_iq_jobs_one_active_per_source")
-    .on(table.sourceId)
-    .where(sql`${table.status} in ('queued', 'running')`),
+  uniqueIndex("voice_iq_jobs_one_active_per_source_kind")
+    .on(table.sourceId, table.kind)
+    .where(sql`${table.sourceId} is not null and ${table.status} in ('queued', 'running')`),
+  uniqueIndex("voice_iq_jobs_one_active_per_capture_kind")
+    .on(table.captureId, table.kind)
+    .where(sql`${table.captureId} is not null and ${table.status} in ('queued', 'running')`),
 ]);

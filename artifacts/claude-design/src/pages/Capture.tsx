@@ -3,6 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import {
   getGetCaptureQueryKey,
   getGetCatalogQueryKey,
+  useCreateCaptureAngles,
   useCreateCapture,
   useGetCapture,
   useUpdateCapture,
@@ -43,6 +44,8 @@ export default function Capture() {
   const workerPromiseRef = useRef<Promise<CaptureRecord | null> | null>(null);
   const createCapture = useCreateCapture();
   const updateCapture = useUpdateCapture();
+  const createAngles = useCreateCaptureAngles();
+  const [angleQueueError, setAngleQueueError] = useState<string | null>(null);
   const loaded = useGetCapture(captureId ?? "", {
     query: {
       enabled: Boolean(captureId),
@@ -175,8 +178,18 @@ export default function Capture() {
 
   const submit = async (saveIntent: SaveIntent) => {
     if (!draftRef.current.body.trim()) return;
+    setAngleQueueError(null);
     const result = await requestSave(saveIntent);
     if (!result) return;
+    if (saveIntent === "save" && draftRef.current.mode === "story") {
+      try {
+        const queued = await createAngles.mutateAsync({ captureId: result.id });
+        setLocation(`/angles?captureId=${encodeURIComponent(result.id)}&jobId=${encodeURIComponent(queued.job.id)}`);
+      } catch (cause) {
+        setAngleQueueError(cause instanceof Error ? cause.message : "Could not queue angle generation.");
+      }
+      return;
+    }
     setLocation(`/catalog?tab=${draftRef.current.mode === "story" ? "stories" : "thoughts"}`);
   };
 
@@ -190,6 +203,7 @@ export default function Capture() {
   const story = mode === "story";
   const hasContent = Boolean(content.trim());
   const saving = saveState === "saving" || createCapture.isPending || updateCapture.isPending;
+  const queueingAngles = createAngles.isPending;
   const statusLabel = saveState === "saving"
     ? "Saving…"
     : saveState === "error"
@@ -228,10 +242,11 @@ export default function Capture() {
       <div style={{ display: "flex", alignItems: "center", gap: "14px", margin: "18px 0 34px", minHeight: "22px" }}>
         {statusLabel && <span data-testid="status-capture-save" role={saveState === "error" ? "alert" : "status"} style={{ fontSize: "14px", color: saveState === "error" ? "#a33a32" : "var(--color-neutral-600)" }}>{statusLabel}</span>}
         {errorMessage && <span style={{ fontSize: "14px", color: "#a33a32" }}>{errorMessage}</span>}
+        {angleQueueError && <span data-testid="status-angle-queue-error" role="alert" style={{ fontSize: "14px", color: "#a33a32" }}>{angleQueueError}</span>}
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: "18px", alignItems: "center" }}>
-        <button type="button" data-testid="button-save-capture" disabled={!hasContent} onClick={() => void submit("save")} className="btn btn-primary" style={{ borderRadius: "8px", fontSize: "17px", padding: "12px 26px" }}>{saving ? "Saving…" : story ? "Save story" : "Save to catalog"}</button>
+        <button type="button" data-testid="button-save-capture" disabled={!hasContent || queueingAngles} onClick={() => void submit("save")} className="btn btn-primary" style={{ borderRadius: "8px", fontSize: "17px", padding: "12px 26px" }}>{saving || queueingAngles ? (queueingAngles ? "Finding angles…" : "Saving…") : story ? "Find my angles" : "Save to catalog"}</button>
         <button type="button" data-testid="button-save-capture-later" disabled={!hasContent} onClick={() => void submit("later")} style={{ background: "none", border: "0", padding: "0", cursor: hasContent ? "pointer" : "not-allowed", fontFamily: "var(--font-body)", fontSize: "15px", color: hasContent ? "var(--color-text)" : "var(--color-neutral-400)" }}>Save for later</button>
       </div>
     </main>

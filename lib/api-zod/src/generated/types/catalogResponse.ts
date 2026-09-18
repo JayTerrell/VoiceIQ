@@ -5,13 +5,14 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { Angle } from './angle';
 import type { CaptureRecord } from './captureRecord';
 import type { CatalogResponseCounts } from './catalogResponseCounts';
 import type { CatalogTab } from './catalogTab';
 
 export interface CatalogResponse {
   tab: CatalogTab;
-  items: CaptureRecord[];
+  items: (CaptureRecord | Angle)[];
   counts: CatalogResponseCounts;
   totalCount: number;
   /** @nullable */

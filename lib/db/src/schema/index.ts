@@ -24,3 +24,4 @@ export * from "./evidence";
 export * from "./themes";
 export * from "./generations";
 export * from "./captures";
+export * from "./angles";

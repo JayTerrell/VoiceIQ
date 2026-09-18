@@ -240,9 +240,62 @@ export type CatalogResponseCounts = {
   drafts: number;
 };
 
+export type AngleRisk = typeof AngleRisk[keyof typeof AngleRisk];
+
+
+export const AngleRisk = {
+  safe: 'safe',
+  exposed: 'exposed',
+} as const;
+
+export type AngleStatusProperty = typeof AngleStatusProperty[keyof typeof AngleStatusProperty];
+
+
+export const AngleStatusProperty = {
+  proposed: 'proposed',
+  shortlisted: 'shortlisted',
+  written: 'written',
+  dismissed: 'dismissed',
+} as const;
+
+export type AngleEvidenceRole = typeof AngleEvidenceRole[keyof typeof AngleEvidenceRole];
+
+
+export const AngleEvidenceRole = {
+  proof: 'proof',
+  colour: 'colour',
+  counterpoint: 'counterpoint',
+} as const;
+
+export type AngleEvidenceLocator = { [key: string]: unknown };
+
+export interface AngleEvidence {
+  id: string;
+  statement: string;
+  quote: string;
+  locator: AngleEvidenceLocator;
+  role: AngleEvidenceRole;
+  title: string;
+  confidence?: number;
+}
+
+export interface Angle {
+  id: string;
+  captureId: string;
+  title: string;
+  premise: string;
+  rationale: string;
+  risk: AngleRisk;
+  status: AngleStatusProperty;
+  score: number;
+  evidence: AngleEvidence[];
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface CatalogResponse {
   tab: CatalogTab;
-  items: CaptureRecord[];
+  items: (CaptureRecord | Angle)[];
   counts: CatalogResponseCounts;
   totalCount: number;
   /** @nullable */
@@ -335,6 +388,15 @@ export interface CreateSourceInput {
   byteSize?: number;
 }
 
+export type JobKind = typeof JobKind[keyof typeof JobKind];
+
+
+export const JobKind = {
+  extract_source: 'extract_source',
+  extract_capture: 'extract_capture',
+  find_angles: 'find_angles',
+} as const;
+
 export type JobStatus = typeof JobStatus[keyof typeof JobStatus];
 
 
@@ -347,12 +409,34 @@ export const JobStatus = {
 
 export interface Job {
   id: string;
-  sourceId: string;
+  kind?: JobKind;
+  /** @nullable */
+  sourceId?: string | null;
+  /** @nullable */
+  captureId?: string | null;
+  generationId?: string;
   status: JobStatus;
   attempts: number;
   /** @nullable */
   error?: string | null;
   createdAt: string;
+}
+
+export interface AngleGenerationResult {
+  job: Job;
+}
+
+export interface AngleStatus {
+  angles: Angle[];
+  latestJob: Job | null;
+}
+
+export interface DismissAngleInput {
+  /**
+     * @minLength 1
+     * @maxLength 500
+     */
+  reason: string;
 }
 
 export interface CreateSourceResult {
@@ -403,6 +487,10 @@ limit?: number;
 };
 
 export type UpdateCapture409 = {
+  error: string;
+};
+
+export type CreateCaptureAngles409 = {
   error: string;
 };
 

@@ -20,13 +20,18 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  Angle,
+  AngleGenerationResult,
+  AngleStatus,
   BackgroundResponse,
   CaptureInput,
   CaptureRecord,
   CaptureUpdate,
   CatalogResponse,
+  CreateCaptureAngles409,
   CreateSourceInput,
   CreateSourceResult,
+  DismissAngleInput,
   GetCatalogParams,
   HealthStatus,
   Job,
@@ -975,6 +980,323 @@ export const useUpdateCapture = <TError = ErrorType<UpdateCapture409>,
         TContext
       > => {
       return useMutation(getUpdateCaptureMutationOptions(options));
+    }
+
+export const getCreateCaptureAnglesUrl = (captureId: string,) => {
+
+
+
+
+  return `/api/captures/${captureId}/angles`
+}
+
+/**
+ * @summary Queue evidence-grounded angle generation for a story capture
+ */
+export const createCaptureAngles = async (captureId: string, options?: Parameters<typeof customFetch>[1]): Promise<AngleGenerationResult> => {
+
+  return customFetch<AngleGenerationResult>(getCreateCaptureAnglesUrl(captureId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateCaptureAnglesMutationKey = () => ['createCaptureAngles'] as const;
+
+export const getCreateCaptureAnglesMutationOptions = <TError = ErrorType<CreateCaptureAngles409>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCaptureAngles>>, TError,CreateCaptureAnglesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createCaptureAngles>>, TError,CreateCaptureAnglesMutationVariables, TContext> => {
+
+const mutationKey = getCreateCaptureAnglesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createCaptureAngles>>, CreateCaptureAnglesMutationVariables> = (props) => {
+          const {captureId} = props ?? {};
+
+          return  createCaptureAngles(captureId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateCaptureAnglesMutationResult = NonNullable<Awaited<ReturnType<typeof createCaptureAngles>>>
+
+    export type CreateCaptureAnglesMutationError = ErrorType<CreateCaptureAngles409>
+    export type CreateCaptureAnglesMutationVariables = {captureId: string}
+
+    /**
+ * @summary Queue evidence-grounded angle generation for a story capture
+ */
+export const useCreateCaptureAngles = <TError = ErrorType<CreateCaptureAngles409>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCaptureAngles>>, TError,CreateCaptureAnglesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createCaptureAngles>>,
+        TError,
+        CreateCaptureAnglesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateCaptureAnglesMutationOptions(options));
+    }
+
+export const getGetCaptureAnglesUrl = (captureId: string,) => {
+
+
+
+
+  return `/api/captures/${captureId}/angles`
+}
+
+/**
+ * @summary Get non-dismissed angles for a capture
+ */
+export const getCaptureAngles = async (captureId: string, options?: Parameters<typeof customFetch>[1]): Promise<Angle[]> => {
+
+  return customFetch<Angle[]>(getGetCaptureAnglesUrl(captureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCaptureAnglesQueryKey = (captureId: string,) => {
+    return [
+    `/api/captures/${captureId}/angles`
+    ] as const;
+    }
+
+
+export const getGetCaptureAnglesQueryOptions = <TData = Awaited<ReturnType<typeof getCaptureAngles>>, TError = ErrorType<unknown>>(captureId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCaptureAngles>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCaptureAnglesQueryKey(captureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCaptureAngles>>> = ({ signal }) => getCaptureAngles(captureId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: captureId !== null && captureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCaptureAngles>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCaptureAnglesQueryResult = NonNullable<Awaited<ReturnType<typeof getCaptureAngles>>>
+export type GetCaptureAnglesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get non-dismissed angles for a capture
+ */
+
+export function useGetCaptureAngles<TData = Awaited<ReturnType<typeof getCaptureAngles>>, TError = ErrorType<unknown>>(
+ captureId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCaptureAngles>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCaptureAnglesQueryOptions(captureId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCaptureAnglesStatusUrl = (captureId: string,) => {
+
+
+
+
+  return `/api/captures/${captureId}/angles/status`
+}
+
+/**
+ * @summary Get angles and the latest angle-generation job for reload recovery
+ */
+export const getCaptureAnglesStatus = async (captureId: string, options?: Parameters<typeof customFetch>[1]): Promise<AngleStatus> => {
+
+  return customFetch<AngleStatus>(getGetCaptureAnglesStatusUrl(captureId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCaptureAnglesStatusQueryKey = (captureId: string,) => {
+    return [
+    `/api/captures/${captureId}/angles/status`
+    ] as const;
+    }
+
+
+export const getGetCaptureAnglesStatusQueryOptions = <TData = Awaited<ReturnType<typeof getCaptureAnglesStatus>>, TError = ErrorType<unknown>>(captureId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCaptureAnglesStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCaptureAnglesStatusQueryKey(captureId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCaptureAnglesStatus>>> = ({ signal }) => getCaptureAnglesStatus(captureId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: captureId !== null && captureId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCaptureAnglesStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCaptureAnglesStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getCaptureAnglesStatus>>>
+export type GetCaptureAnglesStatusQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get angles and the latest angle-generation job for reload recovery
+ */
+
+export function useGetCaptureAnglesStatus<TData = Awaited<ReturnType<typeof getCaptureAnglesStatus>>, TError = ErrorType<unknown>>(
+ captureId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCaptureAnglesStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCaptureAnglesStatusQueryOptions(captureId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDismissAngleUrl = (angleId: string,) => {
+
+
+
+
+  return `/api/angles/${angleId}/dismiss`
+}
+
+/**
+ * @summary Dismiss an angle without deleting it
+ */
+export const dismissAngle = async (angleId: string,
+    dismissAngleInput: DismissAngleInput, options?: Parameters<typeof customFetch>[1]): Promise<Angle> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Angle>(getDismissAngleUrl(angleId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(dismissAngleInput)
+  }
+);}
+
+
+
+
+
+export const getDismissAngleMutationKey = () => ['dismissAngle'] as const;
+
+export const getDismissAngleMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissAngle>>, TError,DismissAngleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof dismissAngle>>, TError,DismissAngleMutationVariables, TContext> => {
+
+const mutationKey = getDismissAngleMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof dismissAngle>>, DismissAngleMutationVariables> = (props) => {
+          const {angleId,data} = props ?? {};
+
+          return  dismissAngle(angleId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DismissAngleMutationResult = NonNullable<Awaited<ReturnType<typeof dismissAngle>>>
+    export type DismissAngleMutationBody = BodyType<DismissAngleInput>
+    export type DismissAngleMutationError = ErrorType<unknown>
+    export type DismissAngleMutationVariables = {angleId: string;data: BodyType<DismissAngleInput>}
+
+    /**
+ * @summary Dismiss an angle without deleting it
+ */
+export const useDismissAngle = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof dismissAngle>>, TError,DismissAngleMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof dismissAngle>>,
+        TError,
+        DismissAngleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDismissAngleMutationOptions(options));
     }
 
 export const getRetrySourceUrl = (sourceId: string,) => {
