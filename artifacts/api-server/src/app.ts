@@ -46,5 +46,8 @@ app.use(
 );
 
 app.use("/api", router);
+app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  res.status(500).json({ error: "internal_server_error" });
+});
 
 export default app;

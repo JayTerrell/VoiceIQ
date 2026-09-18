@@ -9,11 +9,13 @@ import type { AngleSummary } from './angleSummary';
 import type { DraftSummary } from './draftSummary';
 import type { Plan } from './plan';
 import type { PlanSlot } from './planSlot';
+import type { PublicationSummary } from './publicationSummary';
 
 export interface HomeResponse {
   greeting: string;
   plan?: Plan | null;
   nextSlots: PlanSlot[];
+  recentPublications: PublicationSummary[];
   weeklyPublicationProgress: number;
   weeklyPublicationTarget: number;
   catalogCount: number;

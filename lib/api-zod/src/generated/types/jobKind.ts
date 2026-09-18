@@ -15,4 +15,5 @@ export const JobKind = {
   find_angles: 'find_angles',
   build_brief: 'build_brief',
   generate_plan: 'generate_plan',
+  generate_series: 'generate_series',
 } as const;

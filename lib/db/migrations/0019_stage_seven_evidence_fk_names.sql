@@ -1,0 +1,6 @@
+ALTER TABLE voice_iq_series_part_evidence DROP CONSTRAINT IF EXISTS voice_iq_series_part_evidence_part_id_voice_iq_series_parts_id_;--> statement-breakpoint
+ALTER TABLE voice_iq_series_part_evidence DROP CONSTRAINT IF EXISTS voice_iq_series_part_evidence_part_id_voice_iq_series_parts_id_fk;--> statement-breakpoint
+ALTER TABLE voice_iq_series_part_evidence ADD CONSTRAINT voice_iq_series_part_evidence_part_id_voice_iq_series_parts_id_fk FOREIGN KEY (part_id) REFERENCES voice_iq_series_parts(id) ON DELETE CASCADE;--> statement-breakpoint
+ALTER TABLE voice_iq_series_part_evidence DROP CONSTRAINT IF EXISTS voice_iq_series_part_evidence_evidence_id_voice_iq_evidence_id_;--> statement-breakpoint
+ALTER TABLE voice_iq_series_part_evidence DROP CONSTRAINT IF EXISTS voice_iq_series_part_evidence_evidence_id_voice_iq_evidence_id_fk;--> statement-breakpoint
+ALTER TABLE voice_iq_series_part_evidence ADD CONSTRAINT voice_iq_series_part_evidence_evidence_id_voice_iq_evidence_id_fk FOREIGN KEY (evidence_id) REFERENCES voice_iq_evidence(id) ON DELETE CASCADE;

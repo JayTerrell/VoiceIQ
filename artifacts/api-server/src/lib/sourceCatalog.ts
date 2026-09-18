@@ -313,7 +313,13 @@ export async function ensureOnboardingSource(user: typeof usersTable.$inferSelec
 export function toJobResponse(job: typeof jobsTable.$inferSelect) {
   return {
     id: job.id,
+    kind: job.kind,
     sourceId: job.sourceId,
+    captureId: job.captureId,
+    draftId: job.draftId,
+    planId: job.planId,
+    seriesId: job.seriesId,
+    generationId: job.generationId,
     status: job.status,
     attempts: job.attempts,
     error: job.error,

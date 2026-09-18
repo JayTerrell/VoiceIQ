@@ -6,6 +6,7 @@ import {
   getGetPlanQueryKey,
   useCreatePlan,
   useCreatePlanSlotDraft,
+  useCreateSeriesPartDraft,
   useGetCatalog,
   useGetPlan,
 } from "@workspace/api-client-react";
@@ -42,6 +43,7 @@ export default function Plan() {
   const stories = useGetCatalog({ tab: "stories", limit: 50 });
   const createPlan = useCreatePlan();
   const createSlotDraft = useCreatePlanSlotDraft();
+  const createSeriesPartDraft = useCreateSeriesPartDraft();
   const [selectedGoal, setSelectedGoal] = useState<PlanInputGoal>("known_for_one_thing");
   const [slotError, setSlotError] = useState<Record<string, string>>({});
 
@@ -96,6 +98,14 @@ export default function Plan() {
     setSlotError((current) => ({ ...current, [slot.id]: "" }));
     if (slot.draftId) {
       setLocation(`/write?draftId=${encodeURIComponent(slot.draftId)}`);
+      return;
+    }
+    if (slot.partId) {
+      try {
+        const result = await createSeriesPartDraft.mutateAsync({ partId: slot.partId });
+        invalidate();
+        setLocation(`/write?draftId=${encodeURIComponent(result.draftId)}&jobId=${encodeURIComponent(result.job.id)}`);
+      } catch (error) { setSlotError((current) => ({ ...current, [slot.id]: errorMessage(error) })); }
       return;
     }
     if (!slot.angleId) {
@@ -159,17 +169,18 @@ export default function Plan() {
               {!week.slots.length && <p style={{ color: "var(--color-neutral-600)" }}>This week is still being arranged.</p>}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 18 }}>
                 {week.slots.map((slot) => {
-                  const title = contentTitle(slot, angleItems, captureItems);
-                  const action = slot.draftId ? "Continue draft" : slot.angleId ? "Start draft" : slot.captureId ? "Find an angle" : "Capture an idea";
+                      const title = slot.format === "series_part" ? (slot.contentTitle ?? "Series part") : contentTitle(slot, angleItems, captureItems);
+                  const action = slot.draftId ? "Continue draft" : slot.format === "series_part" ? "Draft part" : slot.angleId ? "Start draft" : slot.captureId ? "Find an angle" : "Capture an idea";
                   return (
                     <article key={slot.id} data-testid={`card-plan-slot-${slot.id}`} style={{ padding: "20px 18px", border: "1px solid var(--color-neutral-300)", borderRadius: 10, background: "#fdfdfc", opacity: slot.status === "skipped" ? .58 : 1 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
                         <span data-testid={`date-plan-slot-${slot.id}`} style={{ fontSize: 12, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--color-neutral-600)" }}>{dateLabel(slot.scheduledOn)}</span>
                         <span data-testid={`status-plan-slot-${slot.id}`} style={{ fontSize: 11, letterSpacing: ".1em", textTransform: "uppercase", color: slot.status === "published" ? "#317044" : "var(--color-accent-700)" }}>{slot.status}</span>
                       </div>
+                      {slot.format === "series_part" && <p style={{ margin: "0 0 6px", fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--color-accent-700)" }}>Series · Part {slot.partIndex ?? ""}</p>}
                       <h3 data-testid={`title-plan-slot-${slot.id}`} style={{ margin: "0 0 8px", fontFamily: "var(--font-heading)", fontSize: 21, lineHeight: 1.2 }}>{title}</h3>
                        {slot.contentSummary && <p style={{ margin: "0 0 12px", color: "var(--color-neutral-700)", fontSize: 14, lineHeight: 1.45 }}>{slot.contentSummary}</p>}
-                      <p style={{ margin: "0 0 16px", color: "var(--color-neutral-700)", fontSize: 14 }}>{slot.format === "short_thought" ? "Short thought" : "Story post"}</p>
+                      <p style={{ margin: "0 0 16px", color: "var(--color-neutral-700)", fontSize: 14 }}>{slot.format === "short_thought" ? "Short thought" : slot.format === "series_part" ? "Series part" : "Story post"}</p>
                       {slot.status !== "skipped" && <button type="button" data-testid={`button-plan-slot-${slot.id}`} className="btn btn-secondary" onClick={() => void openSlot(slot)} disabled={createSlotDraft.isPending} style={{ borderRadius: 7, fontSize: 14 }}>{action}</button>}
                       {slotError[slot.id] && <p role="alert" style={{ margin: "10px 0 0", color: "#a33a32", fontSize: 13 }}>{slotError[slot.id]}</p>}
                     </article>

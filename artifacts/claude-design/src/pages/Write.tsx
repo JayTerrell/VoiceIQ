@@ -7,6 +7,11 @@ import {
   useGetDraft,
   useUpdateBriefItem,
   useUpdateDraft,
+  getGetHomeQueryKey,
+  getGetPlanQueryKey,
+  getListPublicationsQueryKey,
+  usePublishDraft,
+  exportDraft,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { BriefItem } from "@workspace/api-client-react/schemas";
@@ -24,6 +29,7 @@ export default function Write() {
   const update = useUpdateDraft();
   const updateItem = useUpdateBriefItem();
   const create = useCreateDraft();
+  const publish = usePublishDraft();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const versionRef = useRef(0);
@@ -131,7 +137,34 @@ export default function Write() {
   if (draft.isLoading) return <main style={{ padding: 60 }}><p>Loading your draft…</p></main>;
   if (draft.error || !draft.data) return <main style={{ padding: 60 }}><p role="alert">We could not load this draft.</p></main>;
   const d = draft.data;
+  const published = d.status === "published";
   const preparing = job?.status === "queued" || job?.status === "running";
+  const publishNow = async () => {
+    await save();
+    try {
+      const result = await publish.mutateAsync({ draftId, data: { channel: "export" } });
+      queryClient.setQueryData(getGetDraftQueryKey(draftId), (old: typeof draft.data) =>
+        old ? { ...old, ...result.draft } : old
+      );
+      setTitle(result.draft.title); setBody(result.draft.body);
+      local.current = { title: result.draft.title, body: result.draft.body, dirty: false };
+      setDirty(false);
+      await queryClient.invalidateQueries({ queryKey: getGetDraftQueryKey(draftId) });
+      await queryClient.invalidateQueries({ queryKey: getGetHomeQueryKey() });
+      await queryClient.invalidateQueries({ queryKey: getGetPlanQueryKey() });
+      await queryClient.invalidateQueries({ queryKey: getListPublicationsQueryKey() });
+    } catch (cause) {
+      const typed = cause as { data?: { error?: string; code?: string } };
+      setSaveError(typed.data?.code === "draft_not_ready" || typed.data?.error === "draft_not_ready" ? "This draft is not ready to publish yet." : errorText(cause));
+    }
+  };
+  const download = async () => {
+    let markdown: string;
+    try { markdown = await exportDraft(draftId); } catch { setSaveError("Export could not be downloaded."); return; }
+    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob); link.download = `${d.title || "voice-iq-draft"}.md`; link.click(); URL.revokeObjectURL(link.href);
+  };
   return (
     <main className="animate-v5in" style={{ maxWidth: "1140px", padding: "44px 56px 130px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", gap: 20, marginBottom: 36, alignItems: "center" }}>
@@ -144,8 +177,14 @@ export default function Write() {
       <div style={{ display: "flex", flexWrap: "wrap", gap: 56 }}>
         <section style={{ flex: "2 1 480px", minWidth: 320 }}>
           <p style={{ margin: "0 0 10px", fontSize: 11, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--color-accent-700)" }}>Step three · Write</p>
-          <input aria-label="Draft title" data-testid="input-draft-title" value={title} onChange={e => edit(e.target.value, body)} style={{ width: "100%", border: 0, background: "transparent", fontFamily: "var(--font-heading)", fontSize: 44, fontWeight: 600, marginBottom: 24, outline: "none" }} />
-          <textarea aria-label="Draft body" data-testid="textarea-draft-body" value={body} onChange={e => edit(title, e.target.value)} placeholder="Start with the moment it happened." style={{ width: "100%", minHeight: 440, padding: 30, border: "1px solid var(--color-neutral-300)", borderRadius: 10, background: "#fff", font: "19px/1.75 var(--font-body)", resize: "vertical" }} />
+          {published && <p role="status" style={{ padding: "12px 16px", border: "1px solid #9abda3", color: "#317044" }}>Published via Markdown export. This draft is read-only.</p>}
+          <input disabled={published} aria-label="Draft title" data-testid="input-draft-title" value={title} onChange={e => edit(e.target.value, body)} style={{ width: "100%", border: 0, background: "transparent", fontFamily: "var(--font-heading)", fontSize: 44, fontWeight: 600, marginBottom: 24, outline: "none" }} />
+          <textarea disabled={published} aria-label="Draft body" data-testid="textarea-draft-body" value={body} onChange={e => edit(title, e.target.value)} placeholder="Start with the moment it happened." style={{ width: "100%", minHeight: 440, padding: 30, border: "1px solid var(--color-neutral-300)", borderRadius: 10, background: "#fff", font: "19px/1.75 var(--font-body)", resize: "vertical" }} />
+          <div style={{ display: "flex", gap: 10, marginTop: 14 }}>
+            {!published && <button type="button" className="btn btn-primary" onClick={() => void publishNow()} disabled={publish.isPending || dirty || preparing || d.status !== "ready"}>{publish.isPending ? "Publishing…" : "Publish as Markdown"}</button>}
+            {!published && d.status !== "ready" && <span style={{ alignSelf: "center", fontSize: 13, color: "var(--color-neutral-600)" }}>Finish the draft before publishing.</span>}
+            {published && <button type="button" className="btn btn-secondary" onClick={() => void download()}>Download Markdown</button>}
+          </div>
           <p data-testid="text-draft-metrics" style={{ color: "var(--color-neutral-600)" }}>{d.wordCount} words · {Math.round(d.completeness * 100)}% complete · {d.revisionCount} revision {d.revisionCount === 1 ? "snapshot" : "snapshots"} · version {d.version}</p>
         </section>
         <aside style={{ flex: "1 1 250px", minWidth: 240, borderLeft: "1px solid var(--color-divider)", paddingLeft: 28 }}>

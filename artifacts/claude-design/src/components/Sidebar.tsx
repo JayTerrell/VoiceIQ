@@ -22,6 +22,7 @@ export function Sidebar({ navStats, displayName, onSignOut }: SidebarProps) {
      { label: "Catalog", key: "catalog", path: "/catalog", count: String(navStats.catalogCount) },
      { label: "Drafts", key: "drafts", path: "/catalog?tab=drafts", count: "" },
     { label: "Angles", key: "angles", path: "/angles", count: "" },
+     { label: "Series", key: "series", path: "/series", count: "" },
     { label: "The plan", key: "plan", path: "/plan", count: String(navStats.planCount) },
     { label: "Background", key: "background", path: "/background", count: String(navStats.backgroundCount) }
   ];

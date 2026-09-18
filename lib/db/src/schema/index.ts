@@ -27,3 +27,5 @@ export * from "./captures";
 export * from "./angles";
 export * from "./drafts";
 export * from "./plans";
+export * from "./series";
+export * from "./publications";

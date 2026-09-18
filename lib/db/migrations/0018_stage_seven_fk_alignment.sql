@@ -1,0 +1,4 @@
+ALTER TABLE voice_iq_drafts DROP CONSTRAINT IF EXISTS voice_iq_drafts_series_part_id_voice_iq_series_parts_id_fk;--> statement-breakpoint
+ALTER TABLE voice_iq_drafts ADD CONSTRAINT voice_iq_drafts_series_part_id_voice_iq_series_parts_id_fk FOREIGN KEY (series_part_id) REFERENCES voice_iq_series_parts(id) ON DELETE SET NULL;--> statement-breakpoint
+ALTER TABLE voice_iq_series_parts DROP CONSTRAINT IF EXISTS voice_iq_series_parts_draft_id_voice_iq_drafts_id_fk;--> statement-breakpoint
+ALTER TABLE voice_iq_series_parts ADD CONSTRAINT voice_iq_series_parts_draft_id_voice_iq_drafts_id_fk FOREIGN KEY (draft_id) REFERENCES voice_iq_drafts(id) ON DELETE SET NULL;

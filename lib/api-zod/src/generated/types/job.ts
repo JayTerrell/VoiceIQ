@@ -19,6 +19,8 @@ export interface Job {
   draftId?: string | null;
   /** @nullable */
   planId?: string | null;
+  /** @nullable */
+  seriesId?: string | null;
   generationId?: string;
   status: JobStatus;
   attempts: number;

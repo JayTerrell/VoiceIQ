@@ -27,6 +27,7 @@ import Background from "@/pages/Background";
 import Landing from "@/pages/Landing";
 import Onboarding, { type OnboardingData } from "@/pages/Onboarding";
 import Explainer from "@/pages/Explainer";
+import Series from "@/pages/Series";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const clerkPubKey = publishableKeyFromHost(
@@ -123,6 +124,7 @@ function WorkspaceApp({ displayName }: { displayName: string }) {
         <Route path="/angles" component={Angles} />
         <Route path="/write" component={Write} />
         <Route path="/plan" component={Plan} />
+        <Route path="/series" component={Series} />
         <Route path="/background" component={Background} />
         <Route><div style={{ padding: "60px 56px" }}>404 Not Found</div></Route>
       </Switch>

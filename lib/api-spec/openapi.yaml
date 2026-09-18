@@ -500,8 +500,173 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/HomeResponse" }
+  /series:
+    get:
+      operationId: listSeries
+      tags: [voice-iq]
+      responses:
+        "200": { description: Series list, content: { application/json: { schema: { type: object, properties: { series: { type: array, items: { $ref: "#/components/schemas/Series" } } } } } } }
+    post:
+      operationId: createSeries
+      tags: [voice-iq]
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: "#/components/schemas/SeriesInput" } }
+      responses:
+        "202": { description: Series generation queued, content: { application/json: { schema: { $ref: "#/components/schemas/SeriesJobResponse" } } } }
+  /series/{seriesId}:
+    get:
+      operationId: getSeries
+      tags: [voice-iq]
+      parameters: [{ name: seriesId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { "200": { description: Series detail, content: { application/json: { schema: { $ref: "#/components/schemas/SeriesDetail" } } } } }
+  /series/{seriesId}/schedule:
+    post:
+      operationId: scheduleSeries
+      tags: [voice-iq]
+      parameters: [{ name: seriesId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "200":
+          description: Scheduled series
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScheduledSeriesResult" }
+        "409": { description: Scheduling conflict }
+  /series-parts/{partId}/draft:
+    post:
+      operationId: createSeriesPartDraft
+      tags: [voice-iq]
+      parameters: [{ name: partId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        "202":
+          description: Draft queued
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreateDraftResult" }
+  /drafts/{draftId}/publish:
+    post:
+      operationId: publishDraft
+      tags: [voice-iq]
+      parameters: [{ name: draftId, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/DraftPublishInput" } } } }
+      responses:
+        "200":
+          description: Published draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublishedDraftResult" }
+  /drafts/{draftId}/export:
+    get:
+      operationId: exportDraft
+      tags: [voice-iq]
+      parameters: [{ name: draftId, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses: { "200": { description: Markdown export, content: { text/markdown: { schema: { type: string } } } } }
+  /publications:
+    get:
+      operationId: listPublications
+      tags: [voice-iq]
+      responses:
+        "200":
+          description: Publication history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicationListResult" }
 components:
   schemas:
+    SeriesInput:
+      type: object
+      required: [title, spine, sourceAngleId, partCount]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 180 }
+        spine: { type: string, minLength: 1, maxLength: 2000 }
+        sourceAngleId: { type: string, format: uuid }
+        partCount: { type: integer, minimum: 2, maximum: 8 }
+    SeriesPart:
+      type: object
+      required: [id, seriesId, partIndex, title, promise, proofCount]
+      properties:
+        id: { type: string, format: uuid }
+        seriesId: { type: string, format: uuid }
+        partIndex: { type: integer }
+        title: { type: string }
+        promise: { type: string }
+        angleId: { type: ["string", "null"], format: uuid }
+        draftId: { type: ["string", "null"], format: uuid }
+        proofCount: { type: integer }
+    Series:
+      type: object
+      required: [id, title, spine, sourceAngleId, partCount, status]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        spine: { type: string }
+        sourceAngleId: { type: string, format: uuid }
+        partCount: { type: integer }
+        status: { type: string, enum: [pending, generating, ready, failed] }
+        sourceAngle: { type: [object, "null"], additionalProperties: true }
+        proofCount: { type: integer }
+    SeriesDetail:
+      allOf:
+        - $ref: "#/components/schemas/Series"
+        - type: object
+          required: [parts, job, sourceAngle, proofCount]
+          properties:
+            parts: { type: array, items: { $ref: "#/components/schemas/SeriesPart" } }
+            job: { oneOf: [{ $ref: "#/components/schemas/Job" }, { type: "null" }] }
+            sourceAngle: { type: [object, "null"], additionalProperties: true }
+            proofCount: { type: integer }
+    SeriesJobResponse:
+      type: object
+      required: [series, job]
+      properties:
+        series: { $ref: "#/components/schemas/Series" }
+        job: { $ref: "#/components/schemas/Job" }
+    ScheduledSeriesResult:
+      type: object
+      required: [kind, slots]
+      properties:
+        kind: { type: string, enum: [ok] }
+        slots: { type: array, items: { $ref: "#/components/schemas/PlanSlot" } }
+    PublishedDraftResult:
+      type: object
+      required: [publication, draft]
+      properties:
+        publication: { $ref: "#/components/schemas/Publication" }
+        draft: { $ref: "#/components/schemas/Draft" }
+    Publication:
+      type: object
+      required: [id, userId, draftId, channel, publishedAt, createdAt, externalId, metrics, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        userId: { type: string, format: uuid }
+        draftId: { type: string, format: uuid }
+        channel: { type: string, enum: [export] }
+        externalId: { type: ["string", "null"] }
+        metrics: { type: object, additionalProperties: true }
+        publishedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PublicationListResult:
+      type: object
+      required: [publications]
+      properties:
+        publications: { type: array, items: { $ref: "#/components/schemas/PublicationSummary" } }
+    PublicationSummary:
+      type: object
+      required: [id, draftId, channel, publishedAt, title, downloadPath]
+      properties:
+        id: { type: string, format: uuid }
+        draftId: { type: string, format: uuid }
+        channel: { type: string, enum: [export] }
+        publishedAt: { type: string, format: date-time }
+        title: { type: string }
+        downloadPath: { type: string }
+    DraftPublishInput:
+      type: object
+      required: [channel]
+      properties:
+        channel: { type: string, enum: [export] }
     PlanInput:
       type: object
       required: [goal]
@@ -560,11 +725,12 @@ components:
         captureId: { type: ["string", "null"], format: uuid }
     HomeResponse:
       type: object
-      required: [greeting, nextSlots, weeklyPublicationProgress, weeklyPublicationTarget, catalogCount, anglesFound, anglesUsed, currentDraft, shortlistedAngles, weekThemes]
+      required: [greeting, nextSlots, recentPublications, weeklyPublicationProgress, weeklyPublicationTarget, catalogCount, anglesFound, anglesUsed, currentDraft, shortlistedAngles, weekThemes]
       properties:
         greeting: { type: string }
         plan: { oneOf: [{ $ref: "#/components/schemas/Plan" }, { type: "null" }] }
         nextSlots: { type: array, items: { $ref: "#/components/schemas/PlanSlot" } }
+        recentPublications: { type: array, items: { $ref: "#/components/schemas/PublicationSummary" } }
         weeklyPublicationProgress: { type: integer }
         weeklyPublicationTarget: { type: integer }
         catalogCount: { type: integer }
@@ -942,11 +1108,12 @@ components:
       required: [id, status, attempts, createdAt]
       properties:
         id: { type: string, format: uuid }
-        kind: { type: string, enum: [extract_source, extract_capture, find_angles, build_brief, generate_plan] }
+        kind: { type: string, enum: [extract_source, extract_capture, find_angles, build_brief, generate_plan, generate_series] }
         sourceId: { type: ["string", "null"], format: uuid }
         captureId: { type: ["string", "null"], format: uuid }
         draftId: { type: ["string", "null"], format: uuid }
         planId: { type: ["string", "null"], format: uuid }
+        seriesId: { type: ["string", "null"], format: uuid }
         generationId: { type: string, format: uuid }
         status:
           type: string

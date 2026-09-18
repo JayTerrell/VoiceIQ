@@ -106,6 +106,62 @@
       "when": 1789764000000,
       "tag": "0014_job_guard_final",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1789765000000,
+      "tag": "0015_stage_seven_series_publishing",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1789766000000,
+      "tag": "0016_stage_seven_constraint_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1789767000000,
+      "tag": "0017_stage_seven_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1789768000000,
+      "tag": "0018_stage_seven_fk_alignment",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1789769000000,
+      "tag": "0019_stage_seven_evidence_fk_names",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1789770000000,
+      "tag": "0020_stage_seven_slot_angle_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1789771000000,
+      "tag": "0021_stage_seven_draft_link_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1789772000000,
+      "tag": "0022_fix_series_slot_trigger_variable",
+      "breakpoints": true
     }
   ]
 }

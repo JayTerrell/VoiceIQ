@@ -1,6 +1,5 @@
 import { Link, useLocation } from "wouter";
 import { useWorkspace } from "@/lib/workspace";
-import { THEMES } from "@/lib/dummy";
 import { getGetCatalogQueryKey, getGetHomeQueryKey, useCreatePlanSlotDraft, useGetHome } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -14,7 +13,14 @@ export default function Dashboard({ displayName = "Writer" }: { displayName?: st
   const unfinishedDraft = home.data?.currentDraft;
   const createSlotDraft = useCreatePlanSlotDraft();
   
-  const published = data.published || [];
+  const published = home.data?.recentPublications ?? [];
+  const download = async (path: string, title: string) => {
+    const response = await fetch(path, { credentials: "include" });
+    if (!response.ok) return;
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob); link.download = `${title || "voice-iq-draft"}.md`; link.click(); URL.revokeObjectURL(link.href);
+  };
 
   return (
     <main className="animate-v5in" style={{ maxWidth: '1020px', padding: '60px 56px 130px' }}>
@@ -34,24 +40,32 @@ export default function Dashboard({ displayName = "Writer" }: { displayName?: st
           {home.data?.nextSlots.length ? <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 18 }}>
             {home.data.nextSlots.map((slot) => {
               const angle = slot.angleId ? readyAngles.find((item) => item.id === slot.angleId) : undefined;
-              const title = slot.contentTitle ?? angle?.title ?? (slot.captureId ? "Saved thought" : slot.angleId ? "Assigned angle" : "Unassigned slot");
+              const title = slot.contentTitle ?? angle?.title ?? (slot.partId ? "Series part" : slot.captureId ? "Saved thought" : slot.angleId ? "Assigned angle" : "Unassigned slot");
               const open = async () => {
                 if (slot.draftId) return setLocation(`/write?draftId=${encodeURIComponent(slot.draftId)}`);
-                if (!slot.angleId) return setLocation(slot.captureId ? `/angles?captureId=${encodeURIComponent(slot.captureId)}` : "/capture");
                 try {
-                  const result = await createSlotDraft.mutateAsync({ slotId: slot.id });
-                  void queryClient.invalidateQueries({ queryKey: getGetHomeQueryKey() });
-                  void queryClient.invalidateQueries({ queryKey: getGetCatalogQueryKey({ tab: "drafts", limit: 15 }) });
-                  setLocation(`/write?draftId=${encodeURIComponent(result.draftId)}&jobId=${encodeURIComponent(result.job.id)}`);
+                  if (slot.partId || slot.angleId) {
+                    const result = await createSlotDraft.mutateAsync({ slotId: slot.id });
+                    void queryClient.invalidateQueries({ queryKey: getGetHomeQueryKey() });
+                    void queryClient.invalidateQueries({ queryKey: getGetCatalogQueryKey({ tab: "drafts", limit: 15 }) });
+                    setLocation(`/write?draftId=${encodeURIComponent(result.draftId)}&jobId=${encodeURIComponent(result.job.id)}`);
+                    return;
+                  }
+                  if (slot.captureId) {
+                    setLocation(`/angles?captureId=${encodeURIComponent(slot.captureId)}`);
+                    return;
+                  }
+                  setLocation("/capture");
                 } catch {
-                  setLocation(slot.captureId ? `/angles?captureId=${encodeURIComponent(slot.captureId)}` : "/plan");
+                  return;
                 }
               };
               return <button key={slot.id} type="button" data-testid={`card-home-plan-slot-${slot.id}`} onClick={() => void open()} style={{ textAlign: "left", padding: "18px", border: "1px solid var(--color-neutral-300)", borderRadius: 9, background: "#fdfdfc", cursor: "pointer", font: "inherit" }}>
                 <span style={{ display: "block", fontSize: 11, letterSpacing: ".12em", textTransform: "uppercase", color: "var(--color-neutral-600)" }}>{new Date(`${slot.scheduledOn}T12:00:00`).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })}</span>
                 <strong style={{ display: "block", marginTop: 8, fontFamily: "var(--font-heading)", fontSize: 21 }}>{title}</strong>
                 {slot.contentSummary && <span style={{ display: "block", marginTop: 6, color: "var(--color-neutral-700)", fontSize: 14, lineHeight: 1.4 }}>{slot.contentSummary}</span>}
-                <span style={{ display: "block", marginTop: 7, color: "var(--color-accent-700)", fontSize: 14 }}>{slot.draftId ? "Continue draft" : slot.angleId ? "Start draft" : slot.captureId ? "Find an angle" : "Capture an idea"}</span>
+                {slot.partId && <span style={{ display: "block", marginTop: 7, color: "var(--color-accent-700)", fontSize: 11, letterSpacing: ".1em", textTransform: "uppercase" }}>Series · Part {slot.partIndex ?? ""}</span>}
+                <span style={{ display: "block", marginTop: 7, color: "var(--color-accent-700)", fontSize: 14 }}>{slot.draftId ? "Continue draft" : slot.partId ? "Start series part" : slot.angleId ? "Start draft" : slot.captureId ? "Find an angle" : "Capture an idea"}</span>
               </button>;
             })}
           </div> : <p data-testid="empty-home-plan" style={{ margin: 0, color: "var(--color-neutral-700)" }}>No plan yet. Choose a goal to arrange the ideas in your catalog.</p>}
@@ -106,12 +120,13 @@ export default function Dashboard({ displayName = "Writer" }: { displayName?: st
           {published.length === 0 ? (
             <p style={{ margin: '16px 0', fontSize: '16px', color: 'var(--color-neutral-700)' }}>No posts published yet.</p>
           ) : (
-            published.map((p, i) => (
-              <div key={i} style={{ display: 'flex', gap: '18px', alignItems: 'baseline', padding: '16px 0', borderBottom: '1px solid var(--color-divider)' }}>
+            published.map((p) => (
+              <div key={p.id} style={{ display: 'flex', gap: '18px', alignItems: 'baseline', padding: '16px 0', borderBottom: '1px solid var(--color-divider)' }}>
                 <span style={{ flex: '0 0 70px', fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--color-neutral-600)' }}>
                   {new Date(p.publishedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                 </span>
                 <span style={{ flex: 1, fontFamily: 'var(--font-heading)', fontSize: '19px', lineHeight: '1.25' }}>{p.title}</span>
+                <button type="button" className="btn btn-ghost" onClick={() => void download(p.downloadPath, p.title)} style={{ fontSize: 13 }}>Download</button>
               </div>
             ))
           )}
@@ -121,7 +136,7 @@ export default function Dashboard({ displayName = "Writer" }: { displayName?: st
         <div style={{ flex: '1 1 280px', minWidth: '260px' }}>
           <h3 style={{ margin: '0 0 20px', fontFamily: 'var(--font-heading)', fontWeight: '600', fontSize: '24px', letterSpacing: '-0.02em', borderBottom: '1px solid var(--color-text)', paddingBottom: '10px' }}>Your background</h3>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '18px' }}>
-            {THEMES.map((t, i) => (
+            {(home.data?.weekThemes ?? []).map((t, i) => (
               <span key={i} className="tag tag-neutral" style={{ borderRadius: '99px', fontSize: '14px' }}>{t}</span>
             ))}
           </div>

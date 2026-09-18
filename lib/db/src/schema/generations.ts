@@ -4,6 +4,7 @@ import { usersTable } from "./users";
 import { sourcesTable } from "./sources";
 import { capturesTable } from "./captures";
 import { draftsTable } from "./drafts";
+import { seriesTable } from "./series";
 
 export const generationStatusEnum = pgEnum("voice_iq_generation_status", ["queued", "running", "succeeded", "failed"]);
 export const jobStatusEnum = pgEnum("voice_iq_job_status", ["queued", "running", "succeeded", "failed"]);
@@ -33,6 +34,7 @@ export const jobsTable = pgTable("voice_iq_jobs", {
   captureId: uuid("capture_id").references(() => capturesTable.id, { onDelete: "cascade" }),
   draftId: uuid("draft_id").references(() => draftsTable.id, { onDelete: "cascade" }),
   planId: uuid("plan_id"),
+  seriesId: uuid("series_id").references(() => seriesTable.id, { onDelete: "cascade" }),
   generationId: uuid("generation_id").notNull().references(() => generationsTable.id, { onDelete: "cascade" }),
   status: jobStatusEnum("status").notNull().default("queued"),
   attempts: integer("attempts").notNull().default(0),
@@ -60,6 +62,10 @@ export const jobsTable = pgTable("voice_iq_jobs", {
   uniqueIndex("voice_iq_jobs_one_active_per_plan_kind")
     .on(table.planId, table.kind)
     .where(sql`${table.planId} is not null and ${table.status} in ('queued', 'running')`),
-  check("voice_iq_jobs_exactly_one_parent", sql`num_nonnulls(${table.sourceId}, ${table.captureId}, ${table.draftId}, ${table.planId}) = 1`),
+  uniqueIndex("voice_iq_jobs_one_active_per_series_kind")
+    .on(table.seriesId, table.kind)
+    .where(sql`${table.seriesId} is not null and ${table.status} in ('queued', 'running')`),
+   check("voice_iq_jobs_exactly_one_parent", sql`num_nonnulls(${table.sourceId}, ${table.captureId}, ${table.draftId}, ${table.planId}, ${table.seriesId}) = 1`),
   check("voice_iq_jobs_plan_kind_guard", sql`(${table.kind} <> 'generate_plan' or (${table.planId} is not null and ${table.sourceId} is null and ${table.captureId} is null and ${table.draftId} is null))`),
+   check("voice_iq_jobs_series_kind_guard", sql`(${table.kind} <> 'generate_series' or (${table.seriesId} is not null and ${table.sourceId} is null and ${table.captureId} is null and ${table.draftId} is null and ${table.planId} is null))`),
 ]);

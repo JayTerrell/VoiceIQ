@@ -7,6 +7,7 @@ import storageRouter from "./storage";
 import capturesRouter from "./captures";
 import draftsRouter from "./drafts";
 import planRouter from "./plan";
+import seriesRouter from "./series";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(storageRouter);
 router.use(capturesRouter);
 router.use(draftsRouter);
 router.use(planRouter);
+router.use(seriesRouter);
 
 export default router;
