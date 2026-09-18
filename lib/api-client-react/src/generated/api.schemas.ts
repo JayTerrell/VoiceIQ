@@ -9,6 +9,59 @@ export interface HealthStatus {
   status: string;
 }
 
+export type UserOnboardingState = typeof UserOnboardingState[keyof typeof UserOnboardingState];
+
+
+export const UserOnboardingState = {
+  signed_up: 'signed_up',
+  sources_added: 'sources_added',
+  intake_complete: 'intake_complete',
+  ready: 'ready',
+} as const;
+
+export interface User {
+  id: string;
+  /** @nullable */
+  email?: string | null;
+  /** @nullable */
+  displayName?: string | null;
+  timezone: string;
+  onboardingState: UserOnboardingState;
+  hasSeenExplainer: boolean;
+  weeklyPostTarget: number;
+  planTier: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OnboardingSourceInput {
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  rawText: string;
+}
+
+export type UserUpdateAction = typeof UserUpdateAction[keyof typeof UserUpdateAction];
+
+
+export const UserUpdateAction = {
+  add_source: 'add_source',
+  complete_intake: 'complete_intake',
+  finish: 'finish',
+  acknowledge_explainer: 'acknowledge_explainer',
+} as const;
+
+export interface UserUpdate {
+  /** @minLength 1 */
+  displayName?: string;
+  /** @minLength 1 */
+  timezone?: string;
+  action?: UserUpdateAction;
+  source?: OnboardingSourceInput;
+  /** @minLength 1 */
+  intakeAnswer?: string;
+}
+
 export type CaptureKind = typeof CaptureKind[keyof typeof CaptureKind];
 
 

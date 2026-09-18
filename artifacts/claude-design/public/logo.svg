@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-labelledby="title">
+  <title id="title">Voice IQ</title>
+  <rect width="240" height="64" rx="8" fill="#f7f5f1"/>
+  <text x="120" y="43" text-anchor="middle" fill="#201e1d" font-family="Georgia, serif" font-size="34" font-weight="700">Voice IQ</text>
+</svg>

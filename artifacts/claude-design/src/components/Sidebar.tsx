@@ -6,9 +6,11 @@ interface SidebarProps {
     planCount: number;
     backgroundCount: number;
   };
+  displayName: string;
+  onSignOut: () => void;
 }
 
-export function Sidebar({ navStats }: SidebarProps) {
+export function Sidebar({ navStats, displayName, onSignOut }: SidebarProps) {
   const [location] = useLocation();
 
   const nav = [
@@ -57,8 +59,9 @@ export function Sidebar({ navStats }: SidebarProps) {
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', borderTop: '1px solid var(--color-divider)', paddingTop: '16px' }}>
-        <span style={{ width: '30px', height: '30px', borderRadius: '99px', background: 'var(--color-neutral-300)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontSize: '13px', color: 'var(--color-neutral-800)' }}>JT</span>
-        <span style={{ fontSize: '15px', color: 'var(--color-neutral-700)' }}>Jayshun Terrell</span>
+        <span style={{ width: '30px', height: '30px', borderRadius: '99px', background: 'var(--color-neutral-300)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontSize: '13px', color: 'var(--color-neutral-800)' }}>{displayName.split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase()}</span>
+        <span style={{ minWidth: 0, flex: 1, fontSize: '15px', color: 'var(--color-neutral-700)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayName}</span>
+        <button type="button" onClick={onSignOut} style={{ border: 0, padding: 0, background: 'transparent', color: 'var(--color-accent-700)', cursor: 'pointer', font: 'inherit', fontSize: '13px' }}>Sign out</button>
       </div>
     </aside>
   );

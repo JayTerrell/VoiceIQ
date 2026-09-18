@@ -55,6 +55,35 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Workspace"
+  /me:
+    get:
+      operationId: getMe
+      tags: [voice-iq]
+      summary: Get the authenticated Voice IQ user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateMe
+      tags: [voice-iq]
+      summary: Update profile or advance onboarding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
 components:
   schemas:
     HealthStatus:
@@ -64,6 +93,39 @@ components:
           type: string
       required:
         - status
+    User:
+      type: object
+      required: [id, timezone, onboardingState, hasSeenExplainer, weeklyPostTarget, planTier, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: ["string", "null"] }
+        displayName: { type: ["string", "null"] }
+        timezone: { type: string }
+        onboardingState:
+          type: string
+          enum: [signed_up, sources_added, intake_complete, ready]
+        hasSeenExplainer: { type: boolean }
+        weeklyPostTarget: { type: integer }
+        planTier: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    OnboardingSourceInput:
+      type: object
+      required: [title, rawText]
+      properties:
+        title: { type: string, minLength: 1 }
+        rawText: { type: string, minLength: 1 }
+    UserUpdate:
+      type: object
+      properties:
+        displayName: { type: string, minLength: 1 }
+        timezone: { type: string, minLength: 1 }
+        action:
+          type: string
+          enum: [add_source, complete_intake, finish, acknowledge_explainer]
+        source:
+          $ref: "#/components/schemas/OnboardingSourceInput"
+        intakeAnswer: { type: string, minLength: 1 }
     Workspace:
       type: object
       required: [id, data, updatedAt]

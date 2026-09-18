@@ -113,3 +113,55 @@ export const SaveWorkspaceResponse = zod.object({
 })
 
 
+/**
+ * @summary Get the authenticated Voice IQ user
+ */
+export const GetMeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().nullish(),
+  "displayName": zod.string().nullish(),
+  "timezone": zod.string(),
+  "onboardingState": zod.enum(['signed_up', 'sources_added', 'intake_complete', 'ready']),
+  "hasSeenExplainer": zod.boolean(),
+  "weeklyPostTarget": zod.number().int(),
+  "planTier": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update profile or advance onboarding
+ */
+
+
+
+
+
+
+
+export const UpdateMeBody = zod.object({
+  "displayName": zod.string().min(1).optional(),
+  "timezone": zod.string().min(1).optional(),
+  "action": zod.enum(['add_source', 'complete_intake', 'finish', 'acknowledge_explainer']).optional(),
+  "source": zod.object({
+  "title": zod.string().min(1),
+  "rawText": zod.string().min(1)
+}).optional(),
+  "intakeAnswer": zod.string().min(1).optional()
+})
+
+export const UpdateMeResponse = zod.object({
+  "id": zod.string().uuid(),
+  "email": zod.string().nullish(),
+  "displayName": zod.string().nullish(),
+  "timezone": zod.string(),
+  "onboardingState": zod.enum(['signed_up', 'sources_added', 'intake_complete', 'ready']),
+  "hasSeenExplainer": zod.boolean(),
+  "weeklyPostTarget": zod.number().int(),
+  "planTier": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+

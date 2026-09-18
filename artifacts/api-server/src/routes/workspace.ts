@@ -1,37 +1,16 @@
-import { randomUUID } from "node:crypto";
-import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
+import { Router, type IRouter } from "express";
 import { db, workspacesTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import {
   GetWorkspaceResponse,
   SaveWorkspaceBody,
   SaveWorkspaceResponse,
 } from "@workspace/api-zod";
+import { requireAuth } from "../middlewares/auth";
+import { getOrCreateUser } from "../lib/users";
 
 const router: IRouter = Router();
-const COOKIE_NAME = "voice_iq_session";
-
-function sessionWorkspace(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): void {
-  let ownerKey = req.signedCookies?.[COOKIE_NAME] as string | undefined;
-  if (!ownerKey) {
-    ownerKey = randomUUID();
-    res.cookie(COOKIE_NAME, ownerKey, {
-      signed: true,
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 1000 * 60 * 60 * 24 * 365,
-    });
-  }
-  res.locals.ownerKey = ownerKey;
-  next();
-}
-
-router.use(sessionWorkspace);
+router.use("/workspace", requireAuth);
 
 const defaultData = {
   captures: [
@@ -57,18 +36,32 @@ const defaultData = {
   selectedAngle: "The False Wait",
 };
 
-router.get("/workspace", async (_req, res): Promise<void> => {
-  const ownerKey = res.locals.ownerKey as string;
+router.get("/workspace", async (req, res): Promise<void> => {
+  const ownerKey = res.locals.clerkUserId as string;
+  const user = await getOrCreateUser(ownerKey);
   let [workspace] = await db
     .select()
     .from(workspacesTable)
-    .where(eq(workspacesTable.ownerKey, ownerKey))
+    .where(eq(workspacesTable.userId, user.id))
     .limit(1);
   if (!workspace) {
-    [workspace] = await db
-      .insert(workspacesTable)
-      .values({ ownerKey, data: defaultData })
-      .returning();
+    const legacyOwnerKey = req.signedCookies?.voice_iq_session as string | undefined;
+    const [legacy] = legacyOwnerKey
+      ? await db.select().from(workspacesTable).where(
+          and(eq(workspacesTable.ownerKey, legacyOwnerKey), isNull(workspacesTable.userId)),
+        ).limit(1)
+      : [];
+    if (legacy) {
+      [workspace] = await db.update(workspacesTable)
+        .set({ ownerKey, userId: user.id, updatedAt: new Date() })
+        .where(eq(workspacesTable.id, legacy.id))
+        .returning();
+    } else {
+      [workspace] = await db
+        .insert(workspacesTable)
+        .values({ ownerKey, userId: user.id, data: defaultData })
+        .returning();
+    }
   }
   const normalizedData = {
     ...defaultData,
@@ -80,14 +73,15 @@ router.get("/workspace", async (_req, res): Promise<void> => {
     [workspace] = await db
       .update(workspacesTable)
       .set({ data: normalizedData })
-      .where(eq(workspacesTable.ownerKey, ownerKey))
+      .where(eq(workspacesTable.userId, user.id))
       .returning();
   }
   res.json(GetWorkspaceResponse.parse(workspace));
 });
 
 router.put("/workspace", async (req, res): Promise<void> => {
-  const ownerKey = res.locals.ownerKey as string;
+  const ownerKey = res.locals.clerkUserId as string;
+  const user = await getOrCreateUser(ownerKey);
   const parsed = SaveWorkspaceBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -96,7 +90,7 @@ router.put("/workspace", async (req, res): Promise<void> => {
   const [existing] = await db
     .select()
     .from(workspacesTable)
-    .where(eq(workspacesTable.ownerKey, ownerKey))
+    .where(eq(workspacesTable.userId, user.id))
     .limit(1);
   const [workspace] = existing
     ? await db
@@ -106,7 +100,7 @@ router.put("/workspace", async (req, res): Promise<void> => {
         .returning()
     : await db
         .insert(workspacesTable)
-        .values({ ownerKey, data: parsed.data.data })
+        .values({ ownerKey, userId: user.id, data: parsed.data.data })
         .returning();
   res.json(SaveWorkspaceResponse.parse(workspace));
 });

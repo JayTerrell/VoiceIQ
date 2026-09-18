@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { useWorkspace } from "@/lib/workspace";
 import { THEMES } from "@/lib/dummy";
 
-export default function Dashboard() {
+export default function Dashboard({ displayName = "Writer" }: { displayName?: string }) {
   const [_, setLocation] = useLocation();
   const { data, saveData } = useWorkspace();
 
@@ -35,7 +35,7 @@ export default function Dashboard() {
     <main className="animate-v5in" style={{ maxWidth: '1020px', padding: '60px 56px 130px' }}>
       <p style={{ margin: '0 0 10px', fontSize: '11px', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--color-accent-700)' }}>Home</p>
       <h1 style={{ margin: '0 0 18px', fontFamily: 'var(--font-heading)', fontWeight: '600', fontSize: '54px', lineHeight: '1.02', letterSpacing: '-0.03em', maxWidth: '20ch' }}>
-        Good evening, Jayshun.
+        Good evening, {displayName.split(/\s+/)[0]}.
       </h1>
       <div style={{ borderBottom: '3px solid var(--color-text)', marginBottom: '4px' }}></div>
       <div style={{ borderBottom: '1px solid var(--color-text)', marginBottom: '48px' }}></div>
