@@ -1,0 +1,1 @@
+ALTER TABLE "voice_iq_jobs" ADD COLUMN IF NOT EXISTS "claim_token" text;

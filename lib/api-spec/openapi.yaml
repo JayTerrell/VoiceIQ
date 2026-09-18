@@ -12,6 +12,10 @@ tags:
     description: Health operations
   - name: voice-iq
     description: Voice IQ workspace operations
+  - name: background
+    description: Voice IQ sources and evidence operations
+  - name: storage
+    description: Private source file storage
 paths:
   /healthz:
     get:
@@ -84,6 +88,104 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
+  /background:
+    get:
+      operationId: getBackground
+      tags: [background]
+      summary: Get the authenticated user's evidence catalog
+      responses:
+        "200":
+          description: Current sources, evidence, themes, and totals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BackgroundResponse"
+  /sources:
+    post:
+      operationId: createSource
+      tags: [background]
+      summary: Add a pasted or uploaded source and queue extraction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSourceInput"
+      responses:
+        "201":
+          description: Source created and extraction queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CreateSourceResult"
+  /sources/{sourceId}/retry:
+    post:
+      operationId: retrySource
+      tags: [background]
+      summary: Retry extraction for a failed source
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "202":
+          description: Extraction queued
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+  /jobs/{jobId}:
+    get:
+      operationId: getJob
+      tags: [background]
+      summary: Get extraction job status
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a private presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+  /storage/objects/{objectPath}:
+    get:
+      operationId: getStorageObject
+      tags: [storage]
+      summary: Serve an authenticated private source object
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Object bytes
+          content:
+            "*/*":
+              schema: { type: string, format: binary }
 components:
   schemas:
     HealthStatus:
@@ -208,4 +310,113 @@ components:
         publishedAt:
           type: string
           format: date-time
+    SourceKind:
+      type: string
+      enum: [resume, project_writeup, intake_conversation, writing_sample, voice_note, external_link, repository]
+    SourceStatus:
+      type: string
+      enum: [uploaded, extracting, read, failed]
+    Evidence:
+      type: object
+      required: [id, statement, quote, locator, confidence]
+      properties:
+        id: { type: string, format: uuid }
+        statement: { type: string }
+        quote: { type: string }
+        locator: { type: object, additionalProperties: true }
+        occurredOn: { type: ["string", "null"], format: date }
+        confidence: { type: number }
+    CatalogSource:
+      type: object
+      required: [id, title, kind, status, evidenceCount, evidence, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        kind:
+          $ref: "#/components/schemas/SourceKind"
+        status:
+          $ref: "#/components/schemas/SourceStatus"
+        evidenceCount: { type: integer }
+        evidence:
+          type: array
+          items:
+            $ref: "#/components/schemas/Evidence"
+        failureReason: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    Theme:
+      type: object
+      required: [id, label, description, strength, evidenceCount]
+      properties:
+        id: { type: string, format: uuid }
+        label: { type: string }
+        description: { type: string }
+        strength: { type: number }
+        evidenceCount: { type: integer }
+    BackgroundResponse:
+      type: object
+      required: [sources, themes, totals]
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/CatalogSource"
+        themes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Theme"
+        totals:
+          type: object
+          required: [sourcesRead, evidenceItems, themesSupported]
+          properties:
+            sourcesRead: { type: integer }
+            evidenceItems: { type: integer }
+            themesSupported: { type: integer }
+    CreateSourceInput:
+      type: object
+      required: [title, kind]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 180 }
+        kind:
+          $ref: "#/components/schemas/SourceKind"
+        rawText: { type: string, maxLength: 200000 }
+        storageKey: { type: string }
+        mimeType: { type: string }
+        byteSize: { type: integer, minimum: 1, maximum: 10485760 }
+    Job:
+      type: object
+      required: [id, sourceId, status, attempts, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        sourceId: { type: string, format: uuid }
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed]
+        attempts: { type: integer }
+        error: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    CreateSourceResult:
+      type: object
+      required: [source, job]
+      properties:
+        source:
+          $ref: "#/components/schemas/CatalogSource"
+        job:
+          $ref: "#/components/schemas/Job"
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 180 }
+        size: { type: integer, minimum: 1, maximum: 10485760 }
+        contentType:
+          type: string
+          enum: [application/pdf, text/plain, text/markdown]
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath, metadata]
+      properties:
+        uploadURL: { type: string, format: uri }
+        objectPath: { type: string }
+        metadata:
+          $ref: "#/components/schemas/UploadUrlRequest"
 

@@ -165,3 +165,164 @@ export const UpdateMeResponse = zod.object({
 })
 
 
+/**
+ * @summary Get the authenticated user's evidence catalog
+ */
+export const GetBackgroundResponse = zod.object({
+  "sources": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "kind": zod.enum(['resume', 'project_writeup', 'intake_conversation', 'writing_sample', 'voice_note', 'external_link', 'repository']),
+  "status": zod.enum(['uploaded', 'extracting', 'read', 'failed']),
+  "evidenceCount": zod.number().int(),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "statement": zod.string(),
+  "quote": zod.string(),
+  "locator": zod.record(zod.string(), zod.unknown()),
+  "occurredOn": zod.coerce.date().nullish(),
+  "confidence": zod.number()
+})),
+  "failureReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})),
+  "themes": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "label": zod.string(),
+  "description": zod.string(),
+  "strength": zod.number(),
+  "evidenceCount": zod.number().int()
+})),
+  "totals": zod.object({
+  "sourcesRead": zod.number().int(),
+  "evidenceItems": zod.number().int(),
+  "themesSupported": zod.number().int()
+})
+})
+
+
+/**
+ * @summary Add a pasted or uploaded source and queue extraction
+ */
+export const createSourceBodyTitleMax = 180;
+
+export const createSourceBodyRawTextMax = 200000;
+
+export const createSourceBodyByteSizeMax = 10485760;
+
+
+
+export const CreateSourceBody = zod.object({
+  "title": zod.string().min(1).max(createSourceBodyTitleMax),
+  "kind": zod.enum(['resume', 'project_writeup', 'intake_conversation', 'writing_sample', 'voice_note', 'external_link', 'repository']),
+  "rawText": zod.string().max(createSourceBodyRawTextMax).optional(),
+  "storageKey": zod.string().optional(),
+  "mimeType": zod.string().optional(),
+  "byteSize": zod.number().int().min(1).max(createSourceBodyByteSizeMax).optional()
+})
+
+export const CreateSourceResponse = zod.object({
+  "source": zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "kind": zod.enum(['resume', 'project_writeup', 'intake_conversation', 'writing_sample', 'voice_note', 'external_link', 'repository']),
+  "status": zod.enum(['uploaded', 'extracting', 'read', 'failed']),
+  "evidenceCount": zod.number().int(),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "statement": zod.string(),
+  "quote": zod.string(),
+  "locator": zod.record(zod.string(), zod.unknown()),
+  "occurredOn": zod.coerce.date().nullish(),
+  "confidence": zod.number()
+})),
+  "failureReason": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+}),
+  "job": zod.object({
+  "id": zod.string().uuid(),
+  "sourceId": zod.string().uuid(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+/**
+ * @summary Retry extraction for a failed source
+ */
+export const RetrySourceParams = zod.object({
+  "sourceId": zod.coerce.string().uuid()
+})
+
+export const RetrySourceResponse = zod.object({
+  "id": zod.string().uuid(),
+  "sourceId": zod.string().uuid(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get extraction job status
+ */
+export const GetJobParams = zod.object({
+  "jobId": zod.coerce.string().uuid()
+})
+
+export const GetJobResponse = zod.object({
+  "id": zod.string().uuid(),
+  "sourceId": zod.string().uuid(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Request a private presigned upload URL
+ */
+export const requestUploadUrlBodyNameMax = 180;
+
+export const requestUploadUrlBodySizeMax = 10485760;
+
+
+
+export const RequestUploadUrlBody = zod.object({
+  "name": zod.string().min(1).max(requestUploadUrlBodyNameMax),
+  "size": zod.number().int().min(1).max(requestUploadUrlBodySizeMax),
+  "contentType": zod.enum(['application/pdf', 'text/plain', 'text/markdown'])
+})
+
+export const requestUploadUrlResponseMetadataNameMax = 180;
+
+export const requestUploadUrlResponseMetadataSizeMax = 10485760;
+
+
+
+export const RequestUploadUrlResponse = zod.object({
+  "uploadURL": zod.string().url(),
+  "objectPath": zod.string(),
+  "metadata": zod.object({
+  "name": zod.string().min(1).max(requestUploadUrlResponseMetadataNameMax),
+  "size": zod.number().int().min(1).max(requestUploadUrlResponseMetadataSizeMax),
+  "contentType": zod.enum(['application/pdf', 'text/plain', 'text/markdown'])
+})
+})
+
+
+/**
+ * @summary Serve an authenticated private source object
+ */
+export const GetStorageObjectParams = zod.object({
+  "objectPath": zod.coerce.string()
+})
+
+export const GetStorageObjectResponse = zod.unknown()
+
+

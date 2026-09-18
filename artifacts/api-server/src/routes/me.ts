@@ -4,6 +4,8 @@ import { db, usersTable } from "@workspace/db";
 import { GetMeResponse, UpdateMeBody, UpdateMeResponse } from "@workspace/api-zod";
 import { requireAuth } from "../middlewares/auth";
 import { getOrCreateUser } from "../lib/users";
+import { createCatalogSource } from "../lib/sourceCatalog";
+import { queueExtraction } from "../lib/extractionWorker";
 
 const router: IRouter = Router();
 router.use("/me", requireAuth);
@@ -41,8 +43,20 @@ router.patch("/me", async (req, res): Promise<void> => {
       return;
     }
     if (stateRank[current.onboardingState] < 1) {
+      const sourceInput = data.source!;
+      const normalizedSource = await createCatalogSource(current.id, {
+        title: sourceInput.title,
+        kind: "project_writeup",
+        rawText: sourceInput.rawText,
+        idempotencyKey: `onboarding:${current.id}:first-source`,
+      });
+      if (normalizedSource.job) queueExtraction(normalizedSource.job.id);
       changes.onboardingState = "sources_added";
-      changes.onboardingData = { ...onboardingData, source: data.source };
+      changes.onboardingData = {
+        ...onboardingData,
+        source: data.source,
+        sourceId: normalizedSource.source.id,
+      };
     }
   } else if (data.action === "complete_intake") {
     if (stateRank[current.onboardingState] < 1) {

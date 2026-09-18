@@ -60,9 +60,16 @@ router.get("/workspace", async (req, res): Promise<void> => {
       [workspace] = await db
         .insert(workspacesTable)
         .values({ ownerKey, userId: user.id, data: defaultData })
+        .onConflictDoNothing({ target: workspacesTable.userId })
         .returning();
+      if (!workspace) {
+        [workspace] = await db.select().from(workspacesTable)
+          .where(eq(workspacesTable.userId, user.id))
+          .limit(1);
+      }
     }
   }
+  if (!workspace) throw new Error("Unable to provision authenticated workspace");
   const normalizedData = {
     ...defaultData,
     ...(workspace.data as Partial<typeof defaultData>),

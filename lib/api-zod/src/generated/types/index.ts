@@ -6,12 +6,27 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './backgroundResponse';
+export * from './backgroundResponseTotals';
 export * from './capture';
 export * from './captureKind';
+export * from './catalogSource';
+export * from './createSourceInput';
+export * from './createSourceResult';
+export * from './evidence';
+export * from './evidenceLocator';
 export * from './healthStatus';
+export * from './job';
+export * from './jobStatus';
 export * from './onboardingSourceInput';
 export * from './publishedPost';
 export * from './source';
+export * from './sourceKind';
+export * from './sourceStatus';
+export * from './theme';
+export * from './uploadUrlRequest';
+export * from './uploadUrlRequestContentType';
+export * from './uploadUrlResponse';
 export * from './user';
 export * from './userOnboardingState';
 export * from './userUpdate';

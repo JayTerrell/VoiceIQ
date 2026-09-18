@@ -114,3 +114,142 @@ export interface WorkspaceInput {
   data: WorkspaceData;
 }
 
+export type SourceKind = typeof SourceKind[keyof typeof SourceKind];
+
+
+export const SourceKind = {
+  resume: 'resume',
+  project_writeup: 'project_writeup',
+  intake_conversation: 'intake_conversation',
+  writing_sample: 'writing_sample',
+  voice_note: 'voice_note',
+  external_link: 'external_link',
+  repository: 'repository',
+} as const;
+
+export type SourceStatus = typeof SourceStatus[keyof typeof SourceStatus];
+
+
+export const SourceStatus = {
+  uploaded: 'uploaded',
+  extracting: 'extracting',
+  read: 'read',
+  failed: 'failed',
+} as const;
+
+export type EvidenceLocator = { [key: string]: unknown };
+
+export interface Evidence {
+  id: string;
+  statement: string;
+  quote: string;
+  locator: EvidenceLocator;
+  /** @nullable */
+  occurredOn?: string | null;
+  confidence: number;
+}
+
+export interface CatalogSource {
+  id: string;
+  title: string;
+  kind: SourceKind;
+  status: SourceStatus;
+  evidenceCount: number;
+  evidence: Evidence[];
+  /** @nullable */
+  failureReason?: string | null;
+  createdAt: string;
+}
+
+export interface Theme {
+  id: string;
+  label: string;
+  description: string;
+  strength: number;
+  evidenceCount: number;
+}
+
+export type BackgroundResponseTotals = {
+  sourcesRead: number;
+  evidenceItems: number;
+  themesSupported: number;
+};
+
+export interface BackgroundResponse {
+  sources: CatalogSource[];
+  themes: Theme[];
+  totals: BackgroundResponseTotals;
+}
+
+export interface CreateSourceInput {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  title: string;
+  kind: SourceKind;
+  /** @maxLength 200000 */
+  rawText?: string;
+  storageKey?: string;
+  mimeType?: string;
+  /**
+     * @minimum 1
+     * @maximum 10485760
+     */
+  byteSize?: number;
+}
+
+export type JobStatus = typeof JobStatus[keyof typeof JobStatus];
+
+
+export const JobStatus = {
+  queued: 'queued',
+  running: 'running',
+  succeeded: 'succeeded',
+  failed: 'failed',
+} as const;
+
+export interface Job {
+  id: string;
+  sourceId: string;
+  status: JobStatus;
+  attempts: number;
+  /** @nullable */
+  error?: string | null;
+  createdAt: string;
+}
+
+export interface CreateSourceResult {
+  source: CatalogSource;
+  job: Job;
+}
+
+export type UploadUrlRequestContentType = typeof UploadUrlRequestContentType[keyof typeof UploadUrlRequestContentType];
+
+
+export const UploadUrlRequestContentType = {
+  'application/pdf': 'application/pdf',
+  'text/plain': 'text/plain',
+  'text/markdown': 'text/markdown',
+} as const;
+
+export interface UploadUrlRequest {
+  /**
+     * @minLength 1
+     * @maxLength 180
+     */
+  name: string;
+  /**
+     * @minimum 1
+     * @maximum 10485760
+     */
+  size: number;
+  contentType: UploadUrlRequestContentType;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+  metadata: UploadUrlRequest;
+}
+

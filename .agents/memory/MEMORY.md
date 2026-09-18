@@ -1,0 +1,1 @@
+- [Evidence grounding](evidence-grounding.md) — generated claims must cite stored evidence IDs and pass support validation before users can see them.

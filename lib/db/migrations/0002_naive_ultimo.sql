@@ -1,0 +1,3 @@
+DO $$ BEGIN ALTER TYPE "public"."voice_iq_upload_status" ADD VALUE 'finalizing' BEFORE 'consumed'; EXCEPTION WHEN duplicate_object THEN NULL; END $$;--> statement-breakpoint
+DO $$ BEGIN ALTER TYPE "public"."voice_iq_upload_status" ADD VALUE 'failed'; EXCEPTION WHEN duplicate_object THEN NULL; END $$;--> statement-breakpoint
+ALTER TABLE "voice_iq_upload_tickets" ADD COLUMN IF NOT EXISTS "claim_token" text;
