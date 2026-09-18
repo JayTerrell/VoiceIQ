@@ -19,6 +19,8 @@ export interface HomeResponse {
   weeklyPublicationProgress: number;
   weeklyPublicationTarget: number;
   catalogCount: number;
+  sourcesRead: number;
+  themesSupported: number;
   anglesFound: number;
   anglesUsed: number;
   currentDraft: DraftSummary | null;

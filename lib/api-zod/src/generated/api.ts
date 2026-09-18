@@ -184,6 +184,24 @@ export const GetBackgroundResponse = zod.object({
   "confidence": zod.number()
 })),
   "failureReason": zod.string().nullish(),
+  "failureCode": zod.string().nullish(),
+  "pasteTextSuggested": zod.boolean().optional(),
+  "metadata": zod.object({
+  "canonicalUrl": zod.string().nullish(),
+  "finalUrl": zod.string().nullish(),
+  "siteName": zod.string().nullish(),
+  "ogTitle": zod.string().nullish(),
+  "ogDescription": zod.string().nullish(),
+  "screenshotAvailable": zod.boolean().optional(),
+  "fullName": zod.string().nullish(),
+  "repositoryUrl": zod.string().nullish(),
+  "defaultBranch": zod.string().nullish(),
+  "commitCount": zod.number().int().optional(),
+  "pullRequestCount": zod.number().int().optional(),
+  "hasReadme": zod.boolean().optional(),
+  "hasChangelog": zod.boolean().optional(),
+  "private": zod.boolean().optional()
+}).optional(),
   "createdAt": zod.coerce.date()
 })),
   "themes": zod.array(zod.object({
@@ -210,6 +228,8 @@ export const createSourceBodyRawTextMax = 200000;
 
 export const createSourceBodyByteSizeMax = 10485760;
 
+export const createSourceBodyUrlMax = 2048;
+
 
 
 export const CreateSourceBody = zod.object({
@@ -218,7 +238,8 @@ export const CreateSourceBody = zod.object({
   "rawText": zod.string().max(createSourceBodyRawTextMax).optional(),
   "storageKey": zod.string().optional(),
   "mimeType": zod.string().optional(),
-  "byteSize": zod.number().int().min(1).max(createSourceBodyByteSizeMax).optional()
+  "byteSize": zod.number().int().min(1).max(createSourceBodyByteSizeMax).optional(),
+  "url": zod.string().url().max(createSourceBodyUrlMax).optional()
 })
 
 export const CreateSourceResponse = zod.object({
@@ -237,6 +258,24 @@ export const CreateSourceResponse = zod.object({
   "confidence": zod.number()
 })),
   "failureReason": zod.string().nullish(),
+  "failureCode": zod.string().nullish(),
+  "pasteTextSuggested": zod.boolean().optional(),
+  "metadata": zod.object({
+  "canonicalUrl": zod.string().nullish(),
+  "finalUrl": zod.string().nullish(),
+  "siteName": zod.string().nullish(),
+  "ogTitle": zod.string().nullish(),
+  "ogDescription": zod.string().nullish(),
+  "screenshotAvailable": zod.boolean().optional(),
+  "fullName": zod.string().nullish(),
+  "repositoryUrl": zod.string().nullish(),
+  "defaultBranch": zod.string().nullish(),
+  "commitCount": zod.number().int().optional(),
+  "pullRequestCount": zod.number().int().optional(),
+  "hasReadme": zod.boolean().optional(),
+  "hasChangelog": zod.boolean().optional(),
+  "private": zod.boolean().optional()
+}).optional(),
   "createdAt": zod.coerce.date()
 }),
   "job": zod.object({
@@ -254,6 +293,171 @@ export const CreateSourceResponse = zod.object({
   "createdAt": zod.coerce.date()
 })
 })
+
+
+/**
+ * @summary Get an authenticated link-source screenshot
+ */
+export const GetSourceScreenshotParams = zod.object({
+  "sourceId": zod.coerce.string().uuid()
+})
+
+export const GetSourceScreenshotResponse = zod.unknown()
+
+
+export const createLinkSourceBodyTitleMax = 180;
+
+export const createLinkSourceBodyUrlMax = 2048;
+
+export const createLinkSourceBodyIdempotencyKeyMax = 180;
+
+
+
+export const CreateLinkSourceBody = zod.object({
+  "title": zod.string().max(createLinkSourceBodyTitleMax).optional(),
+  "url": zod.string().url().max(createLinkSourceBodyUrlMax),
+  "idempotencyKey": zod.string().max(createLinkSourceBodyIdempotencyKeyMax).optional()
+})
+
+export const CreateLinkSourceResponse = zod.object({
+  "source": zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "kind": zod.enum(['resume', 'project_writeup', 'intake_conversation', 'writing_sample', 'voice_note', 'external_link', 'repository']),
+  "status": zod.enum(['uploaded', 'extracting', 'read', 'failed']),
+  "evidenceCount": zod.number().int(),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "statement": zod.string(),
+  "quote": zod.string(),
+  "locator": zod.record(zod.string(), zod.unknown()),
+  "occurredOn": zod.coerce.date().nullish(),
+  "confidence": zod.number()
+})),
+  "failureReason": zod.string().nullish(),
+  "failureCode": zod.string().nullish(),
+  "pasteTextSuggested": zod.boolean().optional(),
+  "metadata": zod.object({
+  "canonicalUrl": zod.string().nullish(),
+  "finalUrl": zod.string().nullish(),
+  "siteName": zod.string().nullish(),
+  "ogTitle": zod.string().nullish(),
+  "ogDescription": zod.string().nullish(),
+  "screenshotAvailable": zod.boolean().optional(),
+  "fullName": zod.string().nullish(),
+  "repositoryUrl": zod.string().nullish(),
+  "defaultBranch": zod.string().nullish(),
+  "commitCount": zod.number().int().optional(),
+  "pullRequestCount": zod.number().int().optional(),
+  "hasReadme": zod.boolean().optional(),
+  "hasChangelog": zod.boolean().optional(),
+  "private": zod.boolean().optional()
+}).optional(),
+  "createdAt": zod.coerce.date()
+}),
+  "job": zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan', 'generate_series']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
+  "seriesId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+export const ListRepositoriesResponse = zod.object({
+  "repositories": zod.array(zod.object({
+  "id": zod.number().int(),
+  "fullName": zod.string(),
+  "name": zod.string(),
+  "owner": zod.string(),
+  "url": zod.string().url(),
+  "private": zod.boolean(),
+  "defaultBranch": zod.string().nullable()
+}))
+})
+
+
+export const createRepositorySourceBodyOwnerRegExp = new RegExp('^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$');
+export const createRepositorySourceBodyRepoRegExp = new RegExp('^[A-Za-z0-9_.-]{1,100}$');
+export const createRepositorySourceBodyTitleMax = 180;
+
+export const createRepositorySourceBodyIdempotencyKeyMax = 180;
+
+
+
+export const CreateRepositorySourceBody = zod.object({
+  "owner": zod.string().regex(createRepositorySourceBodyOwnerRegExp),
+  "repo": zod.string().regex(createRepositorySourceBodyRepoRegExp),
+  "title": zod.string().max(createRepositorySourceBodyTitleMax).optional(),
+  "idempotencyKey": zod.string().max(createRepositorySourceBodyIdempotencyKeyMax).optional()
+})
+
+export const CreateRepositorySourceResponse = zod.object({
+  "source": zod.object({
+  "id": zod.string().uuid(),
+  "title": zod.string(),
+  "kind": zod.enum(['resume', 'project_writeup', 'intake_conversation', 'writing_sample', 'voice_note', 'external_link', 'repository']),
+  "status": zod.enum(['uploaded', 'extracting', 'read', 'failed']),
+  "evidenceCount": zod.number().int(),
+  "evidence": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "statement": zod.string(),
+  "quote": zod.string(),
+  "locator": zod.record(zod.string(), zod.unknown()),
+  "occurredOn": zod.coerce.date().nullish(),
+  "confidence": zod.number()
+})),
+  "failureReason": zod.string().nullish(),
+  "failureCode": zod.string().nullish(),
+  "pasteTextSuggested": zod.boolean().optional(),
+  "metadata": zod.object({
+  "canonicalUrl": zod.string().nullish(),
+  "finalUrl": zod.string().nullish(),
+  "siteName": zod.string().nullish(),
+  "ogTitle": zod.string().nullish(),
+  "ogDescription": zod.string().nullish(),
+  "screenshotAvailable": zod.boolean().optional(),
+  "fullName": zod.string().nullish(),
+  "repositoryUrl": zod.string().nullish(),
+  "defaultBranch": zod.string().nullish(),
+  "commitCount": zod.number().int().optional(),
+  "pullRequestCount": zod.number().int().optional(),
+  "hasReadme": zod.boolean().optional(),
+  "hasChangelog": zod.boolean().optional(),
+  "private": zod.boolean().optional()
+}).optional(),
+  "createdAt": zod.coerce.date()
+}),
+  "job": zod.object({
+  "id": zod.string().uuid(),
+  "kind": zod.enum(['extract_source', 'extract_capture', 'find_angles', 'build_brief', 'generate_plan', 'generate_series']).optional(),
+  "sourceId": zod.string().uuid().nullish(),
+  "captureId": zod.string().uuid().nullish(),
+  "draftId": zod.string().uuid().nullish(),
+  "planId": zod.string().uuid().nullish(),
+  "seriesId": zod.string().uuid().nullish(),
+  "generationId": zod.string().uuid().optional(),
+  "status": zod.enum(['queued', 'running', 'succeeded', 'failed']),
+  "attempts": zod.number().int(),
+  "error": zod.string().nullish(),
+  "createdAt": zod.coerce.date()
+})
+})
+
+
+export const DeleteRepositorySourceParams = zod.object({
+  "sourceId": zod.coerce.string().uuid()
+})
+
+export const DeleteRepositorySourceResponse = zod.void()
 
 
 /**
@@ -1004,6 +1208,8 @@ export const GetHomeResponse = zod.object({
   "weeklyPublicationProgress": zod.number().int(),
   "weeklyPublicationTarget": zod.number().int(),
   "catalogCount": zod.number().int(),
+  "sourcesRead": zod.number().int(),
+  "themesSupported": zod.number().int(),
   "anglesFound": zod.number().int(),
   "anglesUsed": zod.number().int(),
   "currentDraft": zod.union([zod.object({

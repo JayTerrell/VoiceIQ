@@ -5,6 +5,7 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { CatalogSourceMetadata } from './catalogSourceMetadata';
 import type { Evidence } from './evidence';
 import type { SourceKind } from './sourceKind';
 import type { SourceStatus } from './sourceStatus';
@@ -18,5 +19,9 @@ export interface CatalogSource {
   evidence: Evidence[];
   /** @nullable */
   failureReason?: string | null;
+  /** @nullable */
+  failureCode?: string | null;
+  pasteTextSuggested?: boolean;
+  metadata?: CatalogSourceMetadata;
   createdAt: Date;
 }

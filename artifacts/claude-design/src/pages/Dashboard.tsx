@@ -1,11 +1,9 @@
 import { Link, useLocation } from "wouter";
-import { useWorkspace } from "@/lib/workspace";
 import { getGetCatalogQueryKey, getGetHomeQueryKey, useCreatePlanSlotDraft, useGetHome } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function Dashboard({ displayName = "Writer" }: { displayName?: string }) {
   const [_, setLocation] = useLocation();
-  const { data } = useWorkspace();
   const queryClient = useQueryClient();
   const home = useGetHome({ query: { queryKey: getGetHomeQueryKey() } });
 
@@ -141,7 +139,7 @@ export default function Dashboard({ displayName = "Writer" }: { displayName?: st
             ))}
           </div>
           <p style={{ margin: '0 0 18px', fontSize: '16px', color: 'var(--color-neutral-700)' }}>
-            {data.sources?.length || 0} sources read. Writing samples would let us match your rhythm.
+             {home.data?.sourcesRead ?? 0} sources read · {home.data?.themesSupported ?? 0} themes supported. Writing samples would let us match your rhythm.
           </p>
           <Link href="/background" className="btn btn-secondary" style={{ borderRadius: '8px', fontSize: '15px' }}>Manage sources</Link>
         </div>

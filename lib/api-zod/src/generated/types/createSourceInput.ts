@@ -23,4 +23,6 @@ export interface CreateSourceInput {
      * @maximum 10485760
      */
   byteSize?: number;
+  /** @maxLength 2048 */
+  url?: string;
 }

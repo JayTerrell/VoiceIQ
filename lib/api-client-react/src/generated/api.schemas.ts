@@ -373,6 +373,8 @@ export interface HomeResponse {
   weeklyPublicationProgress: number;
   weeklyPublicationTarget: number;
   catalogCount: number;
+  sourcesRead: number;
+  themesSupported: number;
   anglesFound: number;
   anglesUsed: number;
   currentDraft: DraftSummary | null;
@@ -713,6 +715,32 @@ export interface Evidence {
   confidence: number;
 }
 
+export type CatalogSourceMetadata = {
+  /** @nullable */
+  canonicalUrl?: string | null;
+  /** @nullable */
+  finalUrl?: string | null;
+  /** @nullable */
+  siteName?: string | null;
+  /** @nullable */
+  ogTitle?: string | null;
+  /** @nullable */
+  ogDescription?: string | null;
+  screenshotAvailable?: boolean;
+  /** @nullable */
+  fullName?: string | null;
+  /** @nullable */
+  repositoryUrl?: string | null;
+  /** @nullable */
+  defaultBranch?: string | null;
+  commitCount?: number;
+  pullRequestCount?: number;
+  hasReadme?: boolean;
+  hasChangelog?: boolean;
+  private?: boolean;
+  [key: string]: unknown;
+ };
+
 export interface CatalogSource {
   id: string;
   title: string;
@@ -722,6 +750,10 @@ export interface CatalogSource {
   evidence: Evidence[];
   /** @nullable */
   failureReason?: string | null;
+  /** @nullable */
+  failureCode?: string | null;
+  pasteTextSuggested?: boolean;
+  metadata?: CatalogSourceMetadata;
   createdAt: string;
 }
 
@@ -761,6 +793,43 @@ export interface CreateSourceInput {
      * @maximum 10485760
      */
   byteSize?: number;
+  /** @maxLength 2048 */
+  url?: string;
+}
+
+export interface LinkSourceInput {
+  /** @maxLength 180 */
+  title?: string;
+  /** @maxLength 2048 */
+  url: string;
+  /** @maxLength 180 */
+  idempotencyKey?: string;
+}
+
+export interface RepositorySourceInput {
+  /** @pattern ^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$ */
+  owner: string;
+  /** @pattern ^[A-Za-z0-9_.-]{1,100}$ */
+  repo: string;
+  /** @maxLength 180 */
+  title?: string;
+  /** @maxLength 180 */
+  idempotencyKey?: string;
+}
+
+export type RepositoryListResponseRepositoriesItem = {
+  id: number;
+  fullName: string;
+  name: string;
+  owner: string;
+  url: string;
+  private: boolean;
+  /** @nullable */
+  defaultBranch: string | null;
+};
+
+export interface RepositoryListResponse {
+  repositories: RepositoryListResponseRepositoriesItem[];
 }
 
 export type BriefItemKind = typeof BriefItemKind[keyof typeof BriefItemKind];

@@ -1,11 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronUp, Loader2, AlertCircle } from "lucide-react";
+import { ChevronDown, ChevronUp, Loader2, AlertCircle, X, Image as ImageIcon } from "lucide-react";
 import { 
   useGetBackground, 
   getGetBackgroundQueryKey, 
   useCreateSource, 
   useRetrySource, 
+  useCreateLinkSource,
+  useListRepositories,
+  useCreateRepositorySource,
+  useDeleteRepositorySource,
+  useGetSourceScreenshot,
+  getListRepositoriesQueryKey,
+  getGetSourceScreenshotQueryKey,
 } from "@workspace/api-client-react";
 
 // Local re-definitions to avoid isolatedModules export conflicts
@@ -37,12 +44,29 @@ export default function Background() {
   const { uploadFile, isUploading, progress } = useUpload();
 
   const [showForm, setShowForm] = useState(false);
-  const [addMode, setAddMode] = useState<"paste" | "upload">("paste");
+  const [addMode, setAddMode] = useState<"paste" | "upload" | "link" | "repository">("paste");
   const [title, setTitle] = useState("");
   const [kind, setKind] = useState<SourceKindStr>("writing_sample");
   const [rawText, setRawText] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [url, setUrl] = useState("");
+  const [repositoryId, setRepositoryId] = useState("");
+  const [screenshotSource, setScreenshotSource] = useState<string | null>(null);
+  const [screenshotUrl, setScreenshotUrl] = useState<string | null>(null);
+  const [disconnecting, setDisconnecting] = useState<string | null>(null);
+  const [focusPaste, setFocusPaste] = useState(false);
+  const pasteRef = useRef<HTMLTextAreaElement>(null);
+  const { mutateAsync: createLinkSource, isPending: isCreatingLink } = useCreateLinkSource();
+  const { data: repositories, isLoading: isLoadingRepositories, error: repositoriesError } = useListRepositories({
+    query: { queryKey: getListRepositoriesQueryKey(), enabled: showForm && addMode === "repository" },
+  });
+  const { mutateAsync: createRepositorySource, isPending: isCreatingRepository } = useCreateRepositorySource();
+  const { mutateAsync: deleteRepositorySource, isPending: isDeletingRepository } = useDeleteRepositorySource();
+  const { data: screenshot, isLoading: isLoadingScreenshot, error: screenshotError } = useGetSourceScreenshot(
+    screenshotSource || "",
+    { query: { queryKey: getGetSourceScreenshotQueryKey(screenshotSource || ""), enabled: Boolean(screenshotSource) } },
+  );
 
   const [expandedSource, setExpandedSource] = useState<string | null>(null);
 
@@ -61,14 +85,25 @@ export default function Background() {
   }, [background, queryClient]);
 
   const handleAddSource = async () => {
-    if (!title.trim()) {
+    if (addMode !== "repository" && !title.trim() && addMode !== "link") {
       setSubmitError("Please provide a title.");
       return;
     }
     setSubmitError(null);
 
     try {
-      if (addMode === "paste") {
+      if (addMode === "link") {
+        let parsed: URL;
+        try { parsed = new URL(url.trim()); } catch { setSubmitError("Enter a valid http or https URL."); return; }
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          setSubmitError("Enter a valid http or https URL."); return;
+        }
+        await createLinkSource({ data: { url: parsed.toString(), ...(title.trim() ? { title: title.trim() } : {}) } });
+      } else if (addMode === "repository") {
+        const repository = repositories?.repositories.find((item) => String(item.id) === repositoryId);
+        if (!repository) { setSubmitError("Choose a repository to connect."); return; }
+        await createRepositorySource({ data: { owner: repository.owner, repo: repository.name, title: repository.fullName } });
+      } else if (addMode === "paste") {
         if (!rawText.trim()) {
           setSubmitError("Please provide source content.");
           return;
@@ -97,13 +132,47 @@ export default function Background() {
       
       setTitle("");
       setRawText("");
+      setUrl("");
+      setRepositoryId("");
       setFile(null);
       setShowForm(false);
       queryClient.invalidateQueries({ queryKey: getGetBackgroundQueryKey() });
     } catch (err: any) {
-      setSubmitError(err.message || "Failed to save source.");
+      const payload = err as { message?: string; data?: { message?: string } };
+      setSubmitError(payload.data?.message || payload.message || "We could not add that source. You can paste the text instead.");
+      if (addMode === "link") {
+        setAddMode("paste");
+        setFocusPaste(true);
+      }
     }
   };
+
+  const handleDisconnectRepository = async (sourceId: string) => {
+    if (!window.confirm("Disconnect this repository? Existing evidence will be removed.")) return;
+    setDisconnecting(sourceId);
+    try {
+      await deleteRepositorySource({ sourceId });
+      queryClient.invalidateQueries({ queryKey: getGetBackgroundQueryKey() });
+    } catch (err: any) {
+      setSubmitError(err?.message || "We could not disconnect the repository.");
+    } finally { setDisconnecting(null); }
+  };
+
+  useEffect(() => {
+    if (!screenshot) { setScreenshotUrl(null); return; }
+    const objectUrl = URL.createObjectURL(screenshot);
+    setScreenshotUrl(objectUrl);
+    return () => { URL.revokeObjectURL(objectUrl); setScreenshotUrl(null); };
+  }, [screenshot]);
+
+  useEffect(() => {
+    if (!focusPaste || addMode !== "paste") return;
+    const frame = requestAnimationFrame(() => {
+      pasteRef.current?.focus();
+      setFocusPaste(false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusPaste, addMode]);
 
   const handleRetry = async (sourceId: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -247,9 +316,30 @@ export default function Background() {
                 <span style={{ fontSize: '14px', color: 'var(--color-neutral-700)' }}>
                   {formatKind(s.kind)} • {new Date(s.createdAt).toLocaleDateString()}
                 </span>
+                {s.kind === SOURCE_KINDS.external_link && s.metadata && (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '13px', color: 'var(--color-neutral-700)' }}>
+                    {(s.metadata.finalUrl || s.metadata.canonicalUrl) && (
+                      <a href={s.metadata.finalUrl || s.metadata.canonicalUrl || undefined} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} style={{ color: 'var(--color-accent-700)', overflowWrap: 'anywhere' }}>
+                        {s.metadata.finalUrl || s.metadata.canonicalUrl}
+                      </a>
+                    )}
+                    {(s.metadata.siteName || s.metadata.ogTitle) && <strong>{s.metadata.ogTitle || s.metadata.siteName}</strong>}
+                    {s.metadata.ogDescription && <span>{s.metadata.ogDescription}</span>}
+                    <span>{s.metadata.screenshotAvailable ? 'Screenshot available' : 'Screenshot unavailable'}</span>
+                  </div>
+                )}
                 {isFailed && s.failureReason && (
                   <span style={{ fontSize: '13px', color: 'var(--color-accent-2-700)', marginTop: '4px' }}>
                     Reason: {s.failureReason}
+                  </span>
+                )}
+                {s.kind === SOURCE_KINDS.repository && s.metadata && (
+                  <span style={{ fontSize: '13px', color: 'var(--color-neutral-600)' }}>
+                    {s.metadata.fullName || s.title} · {s.metadata.private ? 'Private' : 'Public'}
+                    {s.metadata.defaultBranch ? ` · ${s.metadata.defaultBranch}` : ''}
+                    {typeof s.metadata.commitCount === 'number' ? ` · ${s.metadata.commitCount} commits` : ''}
+                    {typeof s.metadata.pullRequestCount === 'number' ? ` · ${s.metadata.pullRequestCount} PRs` : ''}
+                    {s.metadata.hasReadme ? ' · README' : ''}{s.metadata.hasChangelog ? ' · CHANGELOG' : ''}
                   </span>
                 )}
               </div>
@@ -269,6 +359,16 @@ export default function Background() {
                     style={{ background: 'transparent', border: '1px solid var(--color-accent-2-400)', color: 'var(--color-accent-2-700)', borderRadius: '4px', padding: '4px 10px', fontSize: '12px', cursor: isRetrying ? 'not-allowed' : 'pointer' }}
                   >
                     {isRetrying ? 'Retrying...' : 'Retry extraction'}
+                  </button>
+                )}
+                {s.kind === SOURCE_KINDS.external_link && s.status === SOURCE_STATUS.read && s.metadata?.screenshotAvailable && (
+                  <button className="btn btn-ghost" onClick={(e) => { e.stopPropagation(); setScreenshotSource(s.id); }} style={{ fontSize: '12px', padding: '4px 8px' }}>
+                    <ImageIcon size={14} /> View screenshot
+                  </button>
+                )}
+                {s.kind === SOURCE_KINDS.repository && (
+                  <button className="btn btn-ghost" disabled={isDeletingRepository && disconnecting === s.id} onClick={(e) => { e.stopPropagation(); handleDisconnectRepository(s.id); }} style={{ fontSize: '12px', padding: '4px 8px' }}>
+                    {isDeletingRepository && disconnecting === s.id ? 'Disconnecting…' : 'Disconnect'}
                   </button>
                 )}
               </div>
@@ -304,7 +404,7 @@ export default function Background() {
           <div style={{ display: 'flex', gap: '8px', marginBottom: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--color-divider)' }}>
             <button 
               className={`btn ${addMode === 'paste' ? 'btn-primary' : 'btn-ghost'}`} 
-              onClick={() => { setAddMode('paste'); setSubmitError(null); }}
+              onClick={() => { setAddMode('paste'); setSubmitError(null); setFocusPaste(true); }}
               style={{ borderRadius: '8px', flex: 1 }}
             >
               Paste text
@@ -315,6 +415,12 @@ export default function Background() {
               style={{ borderRadius: '8px', flex: 1 }}
             >
               Upload file
+            </button>
+            <button className={`btn ${addMode === 'link' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => { setAddMode('link'); setSubmitError(null); }} style={{ borderRadius: '8px', flex: 1 }}>
+              Add a link
+            </button>
+            <button className={`btn ${addMode === 'repository' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => { setAddMode('repository'); setSubmitError(null); }} style={{ borderRadius: '8px', flex: 1 }}>
+              GitHub repository
             </button>
           </div>
 
@@ -358,10 +464,26 @@ export default function Background() {
               </select>
             </div>
 
-            {addMode === 'paste' ? (
+            {addMode === 'link' ? (
+              <div>
+                <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '8px' }}>URL</label>
+                <input type="url" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://example.com/article" style={{ width: '100%', padding: '12px 16px', fontSize: '15px', background: 'var(--color-bg)', border: '1px solid var(--color-divider)', borderRadius: 'var(--radius-md)' }} />
+                <p style={{ fontSize: '13px', color: 'var(--color-neutral-600)' }}>If reading fails, you can paste the text instead.</p>
+              </div>
+            ) : addMode === 'repository' ? (
+              <div>
+                <p style={{ marginTop: 0, fontSize: '14px', color: 'var(--color-neutral-700)' }}>Read-only ingestion of commits, pull request titles, README, and CHANGELOG. Source code is never imported.</p>
+                {repositoriesError ? <p role="alert" style={{ color: 'var(--color-accent-2-700)' }}>GitHub repositories are unavailable right now.</p> :
+                  <select value={repositoryId} onChange={e => setRepositoryId(e.target.value)} disabled={isLoadingRepositories} style={{ width: '100%', padding: '12px 16px', fontSize: '15px', background: 'var(--color-bg)', border: '1px solid var(--color-divider)', borderRadius: 'var(--radius-md)' }}>
+                    <option value="">{isLoadingRepositories ? 'Loading repositories…' : 'Choose a repository'}</option>
+                    {repositories?.repositories.map(repo => <option key={repo.id} value={repo.id}>{repo.fullName}{repo.private ? ' · private' : ''}</option>)}
+                  </select>}
+              </div>
+            ) : addMode === 'paste' ? (
               <div>
                 <label style={{ display: 'block', fontSize: '14px', fontWeight: '500', marginBottom: '8px', color: 'var(--color-neutral-800)' }}>Content</label>
-                <textarea 
+                  <textarea
+                    ref={pasteRef}
                   value={rawText} 
                   onChange={e => setRawText(e.target.value)} 
                   placeholder="Paste the raw text of your source here..."
@@ -414,13 +536,13 @@ export default function Background() {
             <div style={{ display: 'flex', gap: '12px', marginTop: '12px', alignItems: 'center' }}>
               <button 
                 onClick={handleAddSource} 
-                disabled={isCreating || isUploading}
+                disabled={isCreating || isUploading || isCreatingLink || isCreatingRepository}
                 className="btn btn-primary" 
                 style={{ borderRadius: '8px', fontSize: '15px', minWidth: '140px' }}
               >
                 {isUploading ? (
                   <><Loader2 size={16} className="animate-spin" /> {progress}%</>
-                ) : isCreating ? (
+                ) : isCreating || isCreatingLink || isCreatingRepository ? (
                   <><Loader2 size={16} className="animate-spin" /> Saving...</>
                 ) : (
                   'Save source'
@@ -441,6 +563,17 @@ export default function Background() {
         <button onClick={() => setShowForm(true)} className="btn btn-secondary" style={{ borderRadius: '8px', fontSize: '15px', marginTop: '32px' }}>
           Add a source
         </button>
+      )}
+
+      {screenshotSource && (
+        <div role="dialog" aria-modal="true" aria-label="Source screenshot" style={{ position: 'fixed', inset: 0, zIndex: 20, background: 'rgba(0,0,0,.65)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }} onClick={() => setScreenshotSource(null)}>
+          <div style={{ position: 'relative', width: 'min(1100px, 100%)', maxWidth: '100%', maxHeight: 'calc(100vh - 32px)', overflow: 'auto', background: 'var(--color-bg)', padding: '16px', borderRadius: 'var(--radius-lg)' }} onClick={e => e.stopPropagation()}>
+            <button aria-label="Close screenshot" onClick={() => setScreenshotSource(null)} className="btn btn-ghost" style={{ position: 'absolute', right: 8, top: 8, padding: 6 }}><X size={18} /></button>
+            {isLoadingScreenshot && <p>Loading screenshot…</p>}
+            {screenshotError && <p role="alert">Screenshot unavailable.</p>}
+            {screenshotUrl && <img src={screenshotUrl} alt="Captured source page" style={{ display: 'block', width: '100%', maxWidth: '100%', maxHeight: 'calc(100vh - 96px)', objectFit: 'contain' }} />}
+          </div>
+        </div>
       )}
 
       <style>{`

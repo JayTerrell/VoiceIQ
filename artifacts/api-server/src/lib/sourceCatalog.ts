@@ -12,6 +12,8 @@ import {
 import { and, desc, eq, gt } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { ObjectStorageService } from "./objectStorage";
+import { acquireLink } from "./linkParser";
+import { acquireRepository } from "./repositoryIngestion";
 
 export type NewSourceInput = {
   title: string;
@@ -21,15 +23,27 @@ export type NewSourceInput = {
   mimeType?: string;
   byteSize?: number;
   idempotencyKey?: string;
+  url?: string;
+  deferAcquisition?: boolean;
 };
 
 const storage = new ObjectStorageService();
 
 export async function createCatalogSource(userId: string, input: NewSourceInput) {
+  if ((input.kind === "external_link" || input.kind === "repository") && !input.url) {
+    throw new Error("A URL is required for this source.");
+  }
+  if (!input.deferAcquisition && input.kind === "external_link" && input.url) {
+    const acquired = await acquireLink(input.url, userId);
+    input = { ...input, title: input.title.trim() || acquired.title, rawText: acquired.rawText, meta: acquired.meta } as NewSourceInput & { meta: object };
+  } else if (!input.deferAcquisition && input.kind === "repository" && input.url) {
+    const acquired = await acquireRepository(input.url);
+    input = { ...input, title: input.title.trim() || acquired.title, rawText: acquired.rawText, meta: acquired.meta } as NewSourceInput & { meta: object };
+  }
   const rawText = input.rawText?.trim();
   const hasText = Boolean(rawText);
   const hasObject = Boolean(input.storageKey);
-  if (hasText === hasObject) {
+  if (!input.deferAcquisition && hasText === hasObject) {
     throw new Error("Provide either pasted text or one uploaded file.");
   }
   let uploadTicket: typeof uploadTicketsTable.$inferSelect | undefined;
@@ -108,10 +122,12 @@ export async function createCatalogSource(userId: string, input: NewSourceInput)
       rawText: rawText || null,
       storageKey: finalizedUpload?.objectPath || null,
       idempotencyKey: input.idempotencyKey || null,
-      meta: {
+       meta: {
         mimeType: finalizedUpload?.contentType ?? (hasText ? "text/plain" : "application/octet-stream"),
         byteSize: finalizedUpload?.size ?? (rawText ? Buffer.byteLength(rawText, "utf8") : null),
         storageGeneration: finalizedUpload?.generation ?? null,
+         ...((input as NewSourceInput & { meta?: object }).meta ?? {}),
+         ...(input.deferAcquisition && input.url ? { sourceUrl: input.url } : {}),
       },
       status: "uploaded",
     });
@@ -201,6 +217,7 @@ export async function retryCatalogSource(userId: string, sourceId: string) {
     await tx.update(sourcesTable).set({
       status: "uploaded",
       failureReason: null,
+      meta: { ...(source.meta as Record<string, unknown>), failureCode: null, pasteTextSuggested: false },
       updatedAt: new Date(),
     }).where(eq(sourcesTable.id, source.id));
     const [generation] = await tx.insert(generationsTable).values({
@@ -264,6 +281,13 @@ export async function getBackgroundCatalog(userId: string) {
           confidence: Number(item.confidence),
         })),
         failureReason: source.failureReason,
+         failureCode: (source.meta as { failureCode?: string }).failureCode ?? null,
+         pasteTextSuggested: Boolean((source.meta as { pasteTextSuggested?: boolean }).pasteTextSuggested),
+         metadata: source.kind === "external_link"
+           ? { canonicalUrl: (source.meta as { canonicalUrl?: string }).canonicalUrl ?? null, finalUrl: (source.meta as { finalUrl?: string }).finalUrl ?? null, siteName: (source.meta as { ogSiteName?: string }).ogSiteName ?? null, ogTitle: (source.meta as { ogTitle?: string }).ogTitle ?? null, ogDescription: (source.meta as { ogDescription?: string }).ogDescription ?? null, screenshotAvailable: Boolean((source.meta as { screenshotKey?: string }).screenshotKey) }
+           : source.kind === "repository"
+             ? { fullName: (source.meta as { fullName?: string }).fullName ?? null, repositoryUrl: (source.meta as { repositoryUrl?: string }).repositoryUrl ?? null, defaultBranch: (source.meta as { defaultBranch?: string }).defaultBranch ?? null, commitCount: Number((source.meta as { commitCount?: number }).commitCount ?? 0), pullRequestCount: Number((source.meta as { pullRequestCount?: number }).pullRequestCount ?? 0), hasReadme: Boolean((source.meta as { hasReadme?: boolean }).hasReadme), hasChangelog: Boolean((source.meta as { hasChangelog?: boolean }).hasChangelog), private: Boolean((source.meta as { private?: boolean }).private) }
+             : {},
         createdAt: source.createdAt,
       };
     }),

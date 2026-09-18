@@ -44,6 +44,7 @@ import type {
   HealthStatus,
   HomeResponse,
   Job,
+  LinkSourceInput,
   ListSeries200,
   PlanInput,
   PlanJobResponse,
@@ -51,6 +52,8 @@ import type {
   PlanSlotConflict,
   PublicationListResult,
   PublishedDraftResult,
+  RepositoryListResponse,
+  RepositorySourceInput,
   ScheduledSeriesResult,
   SeriesDetail,
   SeriesInput,
@@ -662,6 +665,386 @@ export const useCreateSource = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getCreateSourceMutationOptions(options));
+    }
+
+export const getGetSourceScreenshotUrl = (sourceId: string,) => {
+
+
+
+
+  return `/api/sources/${sourceId}/screenshot`
+}
+
+/**
+ * @summary Get an authenticated link-source screenshot
+ */
+export const getSourceScreenshot = async (sourceId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetSourceScreenshotUrl(sourceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSourceScreenshotQueryKey = (sourceId: string,) => {
+    return [
+    `/api/sources/${sourceId}/screenshot`
+    ] as const;
+    }
+
+
+export const getGetSourceScreenshotQueryOptions = <TData = Awaited<ReturnType<typeof getSourceScreenshot>>, TError = ErrorType<unknown>>(sourceId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSourceScreenshot>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSourceScreenshotQueryKey(sourceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSourceScreenshot>>> = ({ signal }) => getSourceScreenshot(sourceId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: sourceId !== null && sourceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSourceScreenshot>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSourceScreenshotQueryResult = NonNullable<Awaited<ReturnType<typeof getSourceScreenshot>>>
+export type GetSourceScreenshotQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get an authenticated link-source screenshot
+ */
+
+export function useGetSourceScreenshot<TData = Awaited<ReturnType<typeof getSourceScreenshot>>, TError = ErrorType<unknown>>(
+ sourceId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSourceScreenshot>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSourceScreenshotQueryOptions(sourceId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateLinkSourceUrl = () => {
+
+
+
+
+  return `/api/sources/link`
+}
+
+export const createLinkSource = async (linkSourceInput: LinkSourceInput, options?: Parameters<typeof customFetch>[1]): Promise<CreateSourceResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CreateSourceResult>(getCreateLinkSourceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(linkSourceInput)
+  }
+);}
+
+
+
+
+
+export const getCreateLinkSourceMutationKey = () => ['createLinkSource'] as const;
+
+export const getCreateLinkSourceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLinkSource>>, TError,CreateLinkSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createLinkSource>>, TError,CreateLinkSourceMutationVariables, TContext> => {
+
+const mutationKey = getCreateLinkSourceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createLinkSource>>, CreateLinkSourceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createLinkSource(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateLinkSourceMutationResult = NonNullable<Awaited<ReturnType<typeof createLinkSource>>>
+    export type CreateLinkSourceMutationBody = BodyType<LinkSourceInput>
+    export type CreateLinkSourceMutationError = ErrorType<void>
+    export type CreateLinkSourceMutationVariables = {data: BodyType<LinkSourceInput>}
+
+    export const useCreateLinkSource = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createLinkSource>>, TError,CreateLinkSourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createLinkSource>>,
+        TError,
+        CreateLinkSourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateLinkSourceMutationOptions(options));
+    }
+
+export const getListRepositoriesUrl = () => {
+
+
+
+
+  return `/api/repositories`
+}
+
+export const listRepositories = async ( options?: Parameters<typeof customFetch>[1]): Promise<RepositoryListResponse> => {
+
+  return customFetch<RepositoryListResponse>(getListRepositoriesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRepositoriesQueryKey = () => {
+    return [
+    `/api/repositories`
+    ] as const;
+    }
+
+
+export const getListRepositoriesQueryOptions = <TData = Awaited<ReturnType<typeof listRepositories>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRepositories>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRepositoriesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRepositories>>> = ({ signal }) => listRepositories({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRepositories>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListRepositoriesQueryResult = NonNullable<Awaited<ReturnType<typeof listRepositories>>>
+export type ListRepositoriesQueryError = ErrorType<unknown>
+
+
+
+export function useListRepositories<TData = Awaited<ReturnType<typeof listRepositories>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRepositories>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListRepositoriesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateRepositorySourceUrl = () => {
+
+
+
+
+  return `/api/sources/repository`
+}
+
+export const createRepositorySource = async (repositorySourceInput: RepositorySourceInput, options?: Parameters<typeof customFetch>[1]): Promise<CreateSourceResult> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CreateSourceResult>(getCreateRepositorySourceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(repositorySourceInput)
+  }
+);}
+
+
+
+
+
+export const getCreateRepositorySourceMutationKey = () => ['createRepositorySource'] as const;
+
+export const getCreateRepositorySourceMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRepositorySource>>, TError,CreateRepositorySourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRepositorySource>>, TError,CreateRepositorySourceMutationVariables, TContext> => {
+
+const mutationKey = getCreateRepositorySourceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRepositorySource>>, CreateRepositorySourceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRepositorySource(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRepositorySourceMutationResult = NonNullable<Awaited<ReturnType<typeof createRepositorySource>>>
+    export type CreateRepositorySourceMutationBody = BodyType<RepositorySourceInput>
+    export type CreateRepositorySourceMutationError = ErrorType<void>
+    export type CreateRepositorySourceMutationVariables = {data: BodyType<RepositorySourceInput>}
+
+    export const useCreateRepositorySource = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRepositorySource>>, TError,CreateRepositorySourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRepositorySource>>,
+        TError,
+        CreateRepositorySourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateRepositorySourceMutationOptions(options));
+    }
+
+export const getDeleteRepositorySourceUrl = (sourceId: string,) => {
+
+
+
+
+  return `/api/sources/${sourceId}/repository`
+}
+
+export const deleteRepositorySource = async (sourceId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteRepositorySourceUrl(sourceId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteRepositorySourceMutationKey = () => ['deleteRepositorySource'] as const;
+
+export const getDeleteRepositorySourceMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRepositorySource>>, TError,DeleteRepositorySourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRepositorySource>>, TError,DeleteRepositorySourceMutationVariables, TContext> => {
+
+const mutationKey = getDeleteRepositorySourceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRepositorySource>>, DeleteRepositorySourceMutationVariables> = (props) => {
+          const {sourceId} = props ?? {};
+
+          return  deleteRepositorySource(sourceId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRepositorySourceMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRepositorySource>>>
+
+    export type DeleteRepositorySourceMutationError = ErrorType<unknown>
+    export type DeleteRepositorySourceMutationVariables = {sourceId: string}
+
+    export const useDeleteRepositorySource = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRepositorySource>>, TError,DeleteRepositorySourceMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRepositorySource>>,
+        TError,
+        DeleteRepositorySourceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteRepositorySourceMutationOptions(options));
     }
 
 export const getCreateCaptureUrl = () => {

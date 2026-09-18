@@ -15,6 +15,8 @@ import { z } from "zod";
 import { logger } from "./logger";
 import { ObjectStorageService } from "./objectStorage";
 import { terminalizeDependentAngleJobs } from "./angleWorker";
+import { acquireLink, LinkParseError } from "./linkParser";
+import { acquireRepository } from "./repositoryIngestion";
 
 const storage = new ObjectStorageService();
 const activeJobs = new Set<string>();
@@ -64,6 +66,8 @@ export async function processExtractionJob(jobId: string) {
   const started = Date.now();
   let claimToken: string | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
+  let acquiredOutput: { meta?: Record<string, unknown> } | undefined;
+  let acquisitionCommitted = false;
   try {
     const [currentJob] = await db.select().from(jobsTable).where(eq(jobsTable.id, jobId)).limit(1);
     if (!currentJob || currentJob.attempts >= 3) return;
@@ -109,14 +113,47 @@ export async function processExtractionJob(jobId: string) {
       ));
     }, 60_000);
     heartbeat.unref();
-    const [source] = await db.select().from(sourcesTable).where(eq(sourcesTable.id, job.sourceId!)).limit(1);
+    let [source] = await db.select().from(sourcesTable).where(eq(sourcesTable.id, job.sourceId!)).limit(1);
     if (!source) throw new Error("Source no longer exists.");
+    if ((source.kind === "external_link" || source.kind === "repository") && !source.rawText) {
+      const sourceUrl = (source.meta as { sourceUrl?: string }).sourceUrl;
+      if (!sourceUrl) throw new Error("Source acquisition configuration is missing.");
+      const oldScreenshot = (source.meta as { screenshotKey?: string }).screenshotKey;
+      const acquired = source.kind === "external_link"
+        ? await acquireLink(sourceUrl, source.userId)
+        : await acquireRepository(sourceUrl);
+      acquiredOutput = acquired;
+      const meta = { ...(source.meta as Record<string, unknown>), ...acquired.meta };
+      [source] = await db.transaction(async (tx) => {
+        const [owned] = await tx.select({ id: jobsTable.id }).from(jobsTable).where(and(
+          eq(jobsTable.id, job.id), eq(jobsTable.sourceId, source.id), eq(jobsTable.generationId, job.generationId),
+          eq(jobsTable.status, "running"), eq(jobsTable.claimToken, claimToken!),
+          eq(jobsTable.attempts, job.attempts), gt(jobsTable.leaseExpiresAt, new Date()),
+        )).limit(1).for("update");
+        if (!owned) throw new Error("Extraction claim was lost.");
+        const [updated] = await tx.update(sourcesTable).set({
+          title: acquired.title, rawText: acquired.rawText, meta, status: "uploaded", failureReason: null,
+        }).where(and(eq(sourcesTable.id, source.id), eq(sourcesTable.currentGenerationId, job.generationId))).returning();
+        if (!updated) throw new Error("Source generation changed during acquisition.");
+        return [updated];
+      });
+      acquisitionCommitted = true;
+      const newScreenshot = String((acquired.meta as { screenshotKey?: string }).screenshotKey ?? "");
+      if (oldScreenshot && newScreenshot && oldScreenshot !== newScreenshot) {
+        await storage.deleteObjectEntity(oldScreenshot).catch(() => undefined);
+      }
+    }
 
     await db.transaction(async (tx) => {
       const [ownedClaim] = await tx.select({ id: jobsTable.id }).from(jobsTable).where(and(
         eq(jobsTable.id, job.id),
+         eq(jobsTable.userId, source.userId),
+         eq(jobsTable.sourceId, source.id),
+         eq(jobsTable.generationId, job.generationId),
         eq(jobsTable.status, "running"),
         eq(jobsTable.claimToken, claimToken!),
+         eq(jobsTable.attempts, job.attempts),
+         gt(jobsTable.leaseExpiresAt, new Date()),
       )).limit(1);
       if (!ownedClaim) throw new Error("Extraction claim was lost.");
       const [activeGeneration] = await tx.update(generationsTable).set({ status: "running" }).where(and(
@@ -151,7 +188,11 @@ export async function processExtractionJob(jobId: string) {
     const content = completion.choices[0]?.message?.content;
     if (!content) throw new Error("The extraction model returned no result.");
     const parsed = parseJson(content);
+    const deterministicQuotes = new Set(
+      ((source.meta as { deterministicEvidence?: Array<{ quote: string }> }).deterministicEvidence ?? []).map((item) => item.quote),
+    );
     const validated = parsed.evidence.flatMap((item) => {
+      if (deterministicQuotes.has(item.quote)) return [];
       const start = boundedText.indexOf(item.quote);
       if (start < 0) return [];
       return [{
@@ -177,6 +218,21 @@ export async function processExtractionJob(jobId: string) {
         return false;
       }
       await tx.delete(evidenceTable).where(eq(evidenceTable.sourceId, source.id));
+      const deterministic = (source.meta as { deterministicEvidence?: Array<{ statement: string; quote: string; locator: Record<string, string> }> }).deterministicEvidence ?? [];
+      for (const item of deterministic) {
+        const locatorKey = item.locator.kind === "commit"
+          ? `${item.locator.repository}:commit:${item.locator.sha}`
+          : `${item.locator.repository}:pull_request_title:${item.locator.number}`;
+        await tx.insert(evidenceTable).values({
+          userId: source.userId,
+          sourceId: source.id,
+          statement: item.statement,
+          quote: item.quote,
+          quoteHash: createHash("sha256").update(locatorKey).digest("hex"),
+          locator: item.locator,
+          confidence: "1.00",
+        }).onConflictDoNothing();
+      }
       for (const item of validated) {
         const [evidence] = await tx.insert(evidenceTable).values({
           userId: source.userId,
@@ -235,6 +291,22 @@ export async function processExtractionJob(jobId: string) {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown extraction error";
+    const [failedSource] = jobId ? await db.select().from(jobsTable).where(eq(jobsTable.id, jobId)).limit(1) : [];
+    const sourceKind = failedSource?.sourceId
+      ? (await db.select({ kind: sourcesTable.kind }).from(sourcesTable).where(eq(sourcesTable.id, failedSource.sourceId)).limit(1))[0]?.kind
+      : undefined;
+    const [sourceRecord] = failedSource?.sourceId
+      ? await db.select().from(sourcesTable).where(eq(sourcesTable.id, failedSource.sourceId)).limit(1)
+      : [];
+    const safeFailure = sourceKind === "external_link" || sourceKind === "repository"
+      ? (error instanceof LinkParseError && error.code === "link_auth_required"
+        ? "This source requires access. Paste the text instead."
+        : "We could not fetch this source safely. Paste the text instead or retry.")
+      : "We could not extract reliable evidence. Retry this source.";
+    const orphanScreenshot = acquiredOutput?.meta?.screenshotKey;
+    if (!acquisitionCommitted && orphanScreenshot && sourceKind === "external_link") {
+      await storage.deleteObjectEntity(String(orphanScreenshot)).catch(() => undefined);
+    }
     logger.error({ err: error, jobId }, "Source extraction failed");
     const [job] = await db.select().from(jobsTable).where(eq(jobsTable.id, jobId)).limit(1);
     if (job && claimToken) {
@@ -247,14 +319,14 @@ export async function processExtractionJob(jobId: string) {
           lockedAt: null,
           leaseExpiresAt: null,
           claimToken: null,
-          error: message,
+          error: safeFailure,
         } : {
           status: "failed",
           completedAt: new Date(),
           lockedAt: null,
           leaseExpiresAt: null,
           claimToken: null,
-          error: message,
+          error: safeFailure,
         }).where(and(
           eq(jobsTable.id, job.id),
           eq(jobsTable.status, "running"),
@@ -264,15 +336,22 @@ export async function processExtractionJob(jobId: string) {
         await tx.update(generationsTable).set({
           status: shouldRetry ? "queued" : "failed",
           latencyMs: Date.now() - started,
-          error: message,
+          error: safeFailure,
         })
           .where(eq(generationsTable.id, job.generationId));
+        const failureMeta = sourceRecord ? {
+          ...(sourceRecord.meta as Record<string, unknown>),
+          failureCode: error instanceof LinkParseError ? error.code : "source_unavailable",
+          pasteTextSuggested: true,
+        } : undefined;
         await tx.update(sourcesTable).set(shouldRetry ? {
           status: "uploaded",
           failureReason: null,
+          meta: failureMeta,
         } : {
           status: "failed",
-          failureReason: "We could not extract reliable evidence. Retry this source.",
+          failureReason: safeFailure,
+          meta: failureMeta,
         }).where(and(
           eq(sourcesTable.id, job.sourceId!),
           eq(sourcesTable.currentGenerationId, job.generationId),

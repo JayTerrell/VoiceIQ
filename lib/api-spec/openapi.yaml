@@ -120,6 +120,59 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CreateSourceResult"
+  /sources/{sourceId}/screenshot:
+    get:
+      operationId: getSourceScreenshot
+      tags: [background]
+      summary: Get an authenticated link-source screenshot
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Sanitized page screenshot
+          content:
+            image/png: {}
+  /sources/link:
+    post:
+      operationId: createLinkSource
+      tags: [background]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LinkSourceInput" }
+      responses:
+        "202": { description: Link queued, content: { application/json: { schema: { $ref: "#/components/schemas/CreateSourceResult" } } } }
+        "422": { description: Link rejected }
+  /repositories:
+    get:
+      operationId: listRepositories
+      tags: [background]
+      responses:
+        "200": { description: Connected GitHub repositories, content: { application/json: { schema: { $ref: "#/components/schemas/RepositoryListResponse" } } } }
+  /sources/repository:
+    post:
+      operationId: createRepositorySource
+      tags: [background]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RepositorySourceInput" }
+      responses:
+        "202": { description: Repository queued, content: { application/json: { schema: { $ref: "#/components/schemas/CreateSourceResult" } } } }
+        "409": { description: A repository already exists }
+  /sources/{sourceId}/repository:
+    delete:
+      operationId: deleteRepositorySource
+      tags: [background]
+      parameters:
+        - { name: sourceId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "204": { description: Repository disconnected }
   /captures:
     post:
       operationId: createCapture
@@ -725,7 +778,7 @@ components:
         captureId: { type: ["string", "null"], format: uuid }
     HomeResponse:
       type: object
-      required: [greeting, nextSlots, recentPublications, weeklyPublicationProgress, weeklyPublicationTarget, catalogCount, anglesFound, anglesUsed, currentDraft, shortlistedAngles, weekThemes]
+      required: [greeting, nextSlots, recentPublications, weeklyPublicationProgress, weeklyPublicationTarget, catalogCount, sourcesRead, themesSupported, anglesFound, anglesUsed, currentDraft, shortlistedAngles, weekThemes]
       properties:
         greeting: { type: string }
         plan: { oneOf: [{ $ref: "#/components/schemas/Plan" }, { type: "null" }] }
@@ -734,6 +787,8 @@ components:
         weeklyPublicationProgress: { type: integer }
         weeklyPublicationTarget: { type: integer }
         catalogCount: { type: integer }
+        sourcesRead: { type: integer }
+        themesSupported: { type: integer }
         anglesFound: { type: integer }
         anglesUsed: { type: integer }
         currentDraft: { oneOf: [{ $ref: "#/components/schemas/DraftSummary" }, { type: "null" }] }
@@ -974,6 +1029,26 @@ components:
           items:
             $ref: "#/components/schemas/Evidence"
         failureReason: { type: ["string", "null"] }
+        failureCode: { type: ["string", "null"] }
+        pasteTextSuggested: { type: boolean }
+        metadata:
+          type: object
+          additionalProperties: true
+          properties:
+            canonicalUrl: { type: ["string", "null"] }
+            finalUrl: { type: ["string", "null"] }
+            siteName: { type: ["string", "null"] }
+            ogTitle: { type: ["string", "null"] }
+            ogDescription: { type: ["string", "null"] }
+            screenshotAvailable: { type: boolean }
+            fullName: { type: ["string", "null"] }
+            repositoryUrl: { type: ["string", "null"] }
+            defaultBranch: { type: ["string", "null"] }
+            commitCount: { type: integer }
+            pullRequestCount: { type: integer }
+            hasReadme: { type: boolean }
+            hasChangelog: { type: boolean }
+            private: { type: boolean }
         createdAt: { type: string, format: date-time }
     Theme:
       type: object
@@ -1014,6 +1089,39 @@ components:
         storageKey: { type: string }
         mimeType: { type: string }
         byteSize: { type: integer, minimum: 1, maximum: 10485760 }
+        url: { type: string, format: uri, maxLength: 2048 }
+    LinkSourceInput:
+      type: object
+      required: [url]
+      properties:
+        title: { type: string, maxLength: 180 }
+        url: { type: string, format: uri, maxLength: 2048 }
+        idempotencyKey: { type: string, maxLength: 180 }
+    RepositorySourceInput:
+      type: object
+      required: [owner, repo]
+      properties:
+        owner: { type: string, pattern: "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$" }
+        repo: { type: string, pattern: "^[A-Za-z0-9_.-]{1,100}$" }
+        title: { type: string, maxLength: 180 }
+        idempotencyKey: { type: string, maxLength: 180 }
+    RepositoryListResponse:
+      type: object
+      required: [repositories]
+      properties:
+        repositories:
+          type: array
+          items:
+            type: object
+            required: [id, fullName, name, owner, url, private, defaultBranch]
+            properties:
+              id: { type: integer }
+              fullName: { type: string }
+              name: { type: string }
+              owner: { type: string }
+              url: { type: string, format: uri }
+              private: { type: boolean }
+              defaultBranch: { type: ["string", "null"] }
     BriefItem:
       type: object
       required: [id, draftId, kind, label, body, evidenceId, resolved, position, createdAt, updatedAt]

@@ -149,6 +149,7 @@ function ClerkQueryCacheInvalidator() {
 }
 
 function SignedInApp() {
+  const [, setLocation] = useLocation();
   const { data: user, isLoading, error } = useGetMe();
   const updateMe = useUpdateMe();
   const queryClient = useQueryClient();
@@ -163,10 +164,19 @@ function SignedInApp() {
     setSubmitError(null);
     try {
       await updateMe.mutateAsync({ data: { displayName: data.profile.displayName, timezone: data.profile.timezone } });
-      await updateMe.mutateAsync({ data: { action: "add_source", source: data.source } });
+       // Link onboarding already creates the server-backed source and extraction job
+       // through useCreateLinkSource in Onboarding. Never send a link through the
+       // generic add_source action (and never manufacture rawText for it).
+       if (!data.sourceResult) {
+         await updateMe.mutateAsync({ data: { action: "add_source", source: { title: data.source.title, rawText: data.source.rawText || "" } } });
+       }
       await updateMe.mutateAsync({ data: { action: "complete_intake", intakeAnswer: data.intake.answer } });
       await updateMe.mutateAsync({ data: { action: "finish" } });
       await refreshUser();
+       // Only discard the reload-safe draft once the server has accepted the
+       // complete onboarding transition.
+       sessionStorage.removeItem("voice-iq:onboarding-draft:v2");
+       setLocation("/background");
     } catch (cause) {
       setSubmitError(cause instanceof Error ? cause.message : "Setup could not be completed.");
     }
@@ -175,7 +185,7 @@ function SignedInApp() {
   if (user.onboardingState !== "ready") {
     return (
       <>
-        <Onboarding onComplete={completeOnboarding} isSubmitting={updateMe.isPending} />
+        <Onboarding onComplete={completeOnboarding} isSubmitting={updateMe.isPending} serverOnboardingState={user.onboardingState} />
         {submitError && <p className="presentation-error" role="alert">{submitError}</p>}
       </>
     );

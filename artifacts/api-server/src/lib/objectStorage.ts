@@ -192,6 +192,16 @@ export class ObjectStorageService {
     }
   }
 
+  async uploadBuffer(name: string, buffer: Buffer, contentType: string): Promise<string> {
+    const privateDir = this.getPrivateObjectDir();
+    const { bucketName, objectName } = parseObjectPath(privateDir);
+    const suffix = name.replace(/[^a-z0-9.-]/gi, "_").slice(-80) || "object";
+    const path = `${objectName}/sources/${randomUUID()}-${suffix}`;
+    const file = objectStorageClient.bucket(bucketName).file(path);
+    await file.save(buffer, { resumable: false, contentType, metadata: { contentType } });
+    return `/objects/sources/${path.split("/sources/")[1]}`;
+  }
+
   normalizeObjectEntityPath(rawPath: string): string {
     if (!rawPath.startsWith('https://storage.googleapis.com/')) {
       return rawPath;

@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { and, eq } from "drizzle-orm";
-import { db, usersTable } from "@workspace/db";
+import { and, eq, ne } from "drizzle-orm";
+import { db, sourcesTable, usersTable } from "@workspace/db";
 import { GetMeResponse, UpdateMeBody, UpdateMeResponse } from "@workspace/api-zod";
 import { requireAuth } from "../middlewares/auth";
 import { getOrCreateUser } from "../lib/users";
@@ -50,6 +50,10 @@ router.patch("/me", async (req, res): Promise<void> => {
         rawText: sourceInput.rawText,
         idempotencyKey: `onboarding:${current.id}:first-source`,
       });
+      if (normalizedSource.source.status === "failed") {
+        res.status(409).json({ error: "Add a nonfailed source before continuing.", currentState: current.onboardingState });
+        return;
+      }
       if (normalizedSource.job) queueExtraction(normalizedSource.job.id);
       changes.onboardingState = "sources_added";
       changes.onboardingData = {
@@ -59,17 +63,33 @@ router.patch("/me", async (req, res): Promise<void> => {
       };
     }
   } else if (data.action === "complete_intake") {
-    if (stateRank[current.onboardingState] < 1) {
-      res.status(409).json({ error: "Complete the source step first." });
-      return;
-    }
     if (stateRank[current.onboardingState] < 2 && !data.intakeAnswer) {
       res.status(409).json({ error: "Complete the intake before continuing." });
       return;
     }
     if (stateRank[current.onboardingState] < 2) {
-      changes.onboardingState = "intake_complete";
-      changes.onboardingData = { ...onboardingData, intakeAnswer: data.intakeAnswer };
+      const completed = await db.transaction(async (tx) => {
+        const [lockedUser] = await tx.select().from(usersTable).where(
+          and(eq(usersTable.id, current.id), eq(usersTable.clerkUserId, clerkUserId)),
+        ).for("update");
+        if (!lockedUser || stateRank[lockedUser.onboardingState] >= 2) return lockedUser;
+        const [ownedSource] = await tx.select({ id: sourcesTable.id }).from(sourcesTable).where(and(
+          eq(sourcesTable.userId, lockedUser.id), ne(sourcesTable.status, "failed"),
+        )).limit(1);
+        if (!ownedSource) return null;
+        const [updatedUser] = await tx.update(usersTable).set({
+          onboardingState: "intake_complete",
+          onboardingData: { ...(lockedUser.onboardingData as Record<string, unknown> ?? {}), sourceId: ownedSource.id, intakeAnswer: data.intakeAnswer },
+          updatedAt: new Date(),
+        }).where(eq(usersTable.id, lockedUser.id)).returning();
+        return updatedUser;
+      });
+      if (!completed) {
+        res.status(409).json({ error: "Add a source before completing intake.", currentState: current.onboardingState });
+        return;
+      }
+      res.json(UpdateMeResponse.parse(completed));
+      return;
     }
   } else if (data.action === "finish") {
     if (stateRank[current.onboardingState] < 2) {

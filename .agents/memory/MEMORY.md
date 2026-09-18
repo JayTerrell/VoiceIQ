@@ -4,3 +4,4 @@
 - [Draft progress semantics](draft-progress-semantics.md) — completeness is server-derived; save versions and 30-second revision snapshots are intentionally separate.
 - [Plan regeneration semantics](plan-regeneration-semantics.md) — candidate ordering is server-owned; reshuffles preserve active continuity and immutable superseded history.
 - [Series and publication integrity](series-publication-integrity.md) — series parts are proof-linked; export publication atomically locks drafts, marks angles written, and closes slots.
+- [External source acquisition](external-source-acquisition.md) — link and repository acquisition stays inside extract_source with pinned fetches, isolated screenshots, and identity-based evidence.

@@ -1,4 +1,5 @@
 import { index, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 import { usersTable } from "./users";
@@ -37,6 +38,9 @@ export const sourcesTable = pgTable("voice_iq_sources", {
 }, (table) => [
   index("voice_iq_sources_user_status_idx").on(table.userId, table.status),
   uniqueIndex("voice_iq_sources_user_idempotency_unique").on(table.userId, table.idempotencyKey),
+  uniqueIndex("voice_iq_sources_one_repository_per_user")
+    .on(table.userId)
+    .where(sql`${table.kind} = 'repository' and ${table.status} <> 'failed'`),
 ]);
 
 export const uploadStatusEnum = pgEnum("voice_iq_upload_status", ["pending", "finalizing", "consumed", "failed"]);

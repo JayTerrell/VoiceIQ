@@ -94,7 +94,7 @@ router.get(
 
       if (response.body) {
         const nodeStream = Readable.fromWeb(
-          response.body as ReadableStream<Uint8Array>,
+          response.body as any,
         );
         nodeStream.pipe(res);
       } else {
@@ -142,7 +142,7 @@ router.get('/storage/objects/*path', async (req: Request, res: Response) => {
 
     if (response.body) {
       const nodeStream = Readable.fromWeb(
-        response.body as ReadableStream<Uint8Array>,
+        response.body as any,
       );
       nodeStream.pipe(res);
     } else {
